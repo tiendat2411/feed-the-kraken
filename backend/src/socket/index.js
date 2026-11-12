@@ -110,7 +110,7 @@ export function setupSocket(server) {
         await RoomManager.joinRoom(roomId, socket.sessionToken, playerName, socket.id);
         const roomInstance = RoomManager.getRoomInstance(roomId);
         socket.join(roomId);
-        
+
         // Broadcast the sanitized state to everyone in the room
         if (roomInstance) {
           broadcastRoomState(io, roomInstance);
@@ -182,7 +182,7 @@ export function setupSocket(server) {
     socket.on('start_game', async (callback) => {
       try {
         const { room } = await RoomManager.startGame(socket.sessionToken);
-        
+
         // 1. Broadcast trạng thái phòng mới (Sanitized - chỉ Pirate thấy knownPirates)
         broadcastRoomState(io, room);
 

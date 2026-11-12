@@ -1,75 +1,83 @@
 # QUY CHUẨN NGHỆ THUẬT VÀ PHƯƠNG PHÁP CHẾ TÁC ASSET CHUẨN VÀNG (GOLDEN BENCHMARK STANDARDS)
 
-> **Mục tiêu:** Hệ thống hóa toàn bộ kinh nghiệm, quy trình phối hợp, tư duy công thái học và các tiêu chuẩn nghệ thuật thành công từ Task T063 & T064 thành bộ quy chuẩn chuẩn vàng (Golden Benchmark). Mọi công việc thiết kế giao diện và chế tác asset cho các phase tiếp theo (T065 - T068) BẮT BUỘC phải lấy các asset và quy trình này làm mốc tham chiếu nền tảng (Ground Truth Anchor).
+> **Mục tiêu cốt lõi:** Lấy trọn vẹn **Bộ 10 Asset Độc Bản đã nghiệm thu hoàn thành xuất sắc tại Task T064 (`CrewAppointment.jsx`) làm TIÊU CHUẨN VÀNG ĐỘC TÔN (EXCLUSIVE GOLDEN BENCHMARK)**. 
+> 
+> **LƯU Ý QUAN TRỌNG VỀ PHẠM VI (T064 ONLY - KHÔNG BAO GỒM T063):**
+> - **Tuyệt đối KHÔNG lấy các asset của Task T063 (`tabletop_captain_desk.png`, `drawer_empty_shell.png`, `card_crew_dossier.png`...) làm quy chuẩn thẩm mỹ hay mẫu tham chiếu chế tác cho các phase gameplay.** Bàn làm việc T063 chỉ là "Sân khấu chứa (Host Container/Stage Frame)" cung cấp khoang rỗng 1466 × 700 px, không mang độ tinh xảo, phong cách mực vẽ tay hay công thái học của UI tương tác.
+> - Việc nhầm lẫn lấy asset T063 làm mẫu tham chiếu sẽ làm sai lệch tỷ lệ, gây thô ráp, mất đi chất mực vẽ tay run mộc bản (*organic hand-inked line work*) và phá vỡ cấu trúc công thái học.
+> - **Toàn bộ công việc thiết kế và chế tác asset cho các phase tiếp theo (T065 - T068) BẮT BUỘC PHẢI LẤY BỘ ASSET T064 LÀM MỐC THAM CHIẾU NỀN TẢNG (EXCLUSIVE GROUND TRUTH ANCHOR).**
 
 ---
 
-## 1. Bộ Asset Mẫu Chuẩn Vàng (Golden Benchmark Reference Assets)
+## 1. Thư Viện 10 Asset Mẫu Chuẩn Vàng Độc Tôn (T064 Golden Reference Library)
 
-Khi khởi tạo prompt hoặc kiểm duyệt asset đồ họa mới, AI BẮT BUỘC phải đối chiếu với các asset mẫu chuẩn đã được nghiệm thu tại thư mục `frontend/src/assets/ui/`:
+Khi khởi tạo prompt sinh ảnh (`generate_image`), tinh chỉnh chất liệu hoặc chạy script kiểm duyệt ghép thử 1:1, AI **BẮT BUỘC** phải lấy các asset mẫu chuẩn T064 tại `frontend/src/assets/ui/` làm tham chiếu đối chiếu trực tiếp:
 
-| STT | Thành phần / Vai trò | Asset Mẫu Tham Chiếu | Đặc điểm Thẩm Mỹ & Kỹ Thuật Bắt Buộc |
+| STT | Thành phần / Vai trò | Asset Mẫu Tham Chiếu (T064) | Tiêu Chuẩn Thẩm Mỹ & Công Thái Học Bắt Buộc |
 | :---: | :--- | :--- | :--- |
-| 1 | **Sân Khấu Bàn Làm Việc (Tabletop Stage)** | `backgrounds/tabletop_captain_desk.png` | - Góc nhìn phẳng vuông góc 90° từ trên xuống (`perpendicular 90° flat lay`).<br>- Khoang trung tâm kích thước chuẩn **1466 × 700 px** (tỷ lệ vàng **2.094 : 1**).<br>- Ánh sáng nến vàng ấm (`firelight`), bóng đổ nhẹ chiaroscuro. |
-| 2 | **Khay Thao Tác Chuyên Dụng (Command Vessel / Tray)** | `frames/tray_captain_command.png` | - Khớp chính xác 1:1 với khoang bàn (`1466 × 700 px`).<br>- **Gờ viền siêu mỏng (< 25px)** bằng kim loại phong hóa đồng xanh (verdigris) kết hợp gỗ mun, tối đa hóa diện tích tương tác lòng khay.<br>- Lòng khay bọc da thuộc cao cấp xanh rêu khâu chỉ đôi viền tay. |
-| 3 | **Bục Trưng Bày Đạo Cụ (Officers Dais)** | `frames/dais_officers_cradle.png` | - Khung gỗ mun nẹp đồng cổ đúc đinh tán.<br>- Các khoang lót nhung sâu thẳm mang sắc thái faction (Nhung đen Thuyền trưởng, Nhung lam Lieutenant, Nhung ngọc Navigator). |
-| 4 | **Phiến Thẻ Thủy Thủ (Crew Plank Tablet)** | `frames/tablet_crew_plank.png` | - Gỗ sồi phong hóa nứt nẻ tự nhiên, mép vát vát góc 45° nẹp kim loại.<br>- Cửa sổ Porthole tròn rỗng xuyên thấu viền đồng đinh tán.<br>- Bảng tên gỗ mun chìm và các ổ cắm chốt kim loại chuyên dụng. |
-| 5 | **Đạo Cụ Bảo Vật (Sacred Regalia Tokens)** | `sprites/token_admiralty_key.png`<br>`sprites/token_brass_helm.png` | - Vàng đồng thau xỉn, đồng đúc ăn mòn patina sần sùi.<br>- Hoa văn lọng rỗng xuyên thấu 100% Alpha, bóng đổ nội khối nổi bật trên nền nhung. |
-| 6 | **Nút Chốt Đồng Tròn (Bespoke Peg Buttons)** | `buttons/btn_peg_lt.png`<br>`buttons/btn_peg_nav.png` | - Khối đồng thau đúc viền đinh tán, lòng tráng men màu đặc trưng (Navy Blue / Emerald Green).<br>- Khớp hình học 1:1 với kích thước và góc phối cảnh của ổ cắm trên thẻ thủy thủ. |
-| 7 | **Thanh Lệnh Tinh Gọn (Low-Profile Action Bar)** | `buttons/btn_ratify_command.png` | - Tỷ lệ siêu ngang (**~6.2 : 1**), không choáng ngợp hay che khuất các linh kiện chính.<br>- Thanh đồng thau chải xước, chữ Pirata One khắc nổi, điểm xuyết triện sáp đỏ đúc sọ người. |
-| 8 | **Xiềng Xích Vô Hiệu Hóa (Stigma Chains)** | `sprites/stigma_iron_chain.png` | - Xích sắt rỉ chéo đan hình chữ X ôm khít phiến thẻ.<br>- Ổ khóa đồng rỉ vảy kèm thẻ đồng "OFF-DUTY" đung đưa. |
+| 1 | **Khay Thao Tác Chuyên Dụng (Command Tray / Vessel)** | `frames/tray_captain_command.png` | - Kích thước chuẩn **1466 × 700 px** (tỷ lệ vàng **2.094 : 1**), khớp khít 1:1 vào khoang Central Stage của bàn.<br>- **Gờ viền kim loại đồng xanh (verdigris) & gỗ mun SIÊU MỎNG (< 25px)** để tối đa hóa diện tích tương tác lòng khay.<br>- Lòng khay bọc da thuộc cao cấp xanh rêu khâu chỉ đôi thủ công, chất da nhăn phong hóa tự nhiên. |
+| 2 | **Bục Trưng Bày Đạo Cụ (Display Dais / Cradle)** | `frames/dais_officers_cradle.png` | - Khung gỗ mun nẹp đồng cổ đúc đinh tán, góc nhìn vuông góc 90° Flat Lay.<br>- Các khoang lót nhung sâu thẳm mang sắc thái faction (Nhung đen Thuyền trưởng, Nhung lam Lieutenant, Nhung ngọc lục bảo Navigator). |
+| 3 | **Phiến Thẻ Thủy Thủ / Nhân Vật (Plank Tablet)** | `frames/tablet_crew_plank.png` | - Gỗ sồi phong hóa nứt nẻ tự nhiên, mép vát góc 45° nẹp kim loại đinh tán.<br>- Cửa sổ Porthole tròn rỗng lọng xuyên thấu 100% Alpha.<br>- Bảng tên gỗ mun chìm và các ổ cắm chốt kim loại chuyên dụng (Sockets) khoét rãnh đồng tâm. |
+| 4 | **Thanh Lệnh Hành Động Dẹt (Low-Profile Action Bar)** | `buttons/btn_ratify_command.png` | - **Tỷ lệ siêu ngang (~6.2 : 1)**, dạng thanh ray ngang dẹt (< 55px chiều cao), không chiếm dụng diện tích hiển thị thẻ.<br>- Thanh đồng thau chải xước, chữ Pirata One khắc nổi, điểm xuyết triện sáp đỏ đúc sọ người chi tiết cao. |
+| 5 | **Bộ Ba Chốt Ấn Tam Sắc (Ergonomic Peg Coins)** | `buttons/btn_peg_captain.png`<br>`buttons/btn_peg_lt.png`<br>`buttons/btn_peg_nav.png` | - Đồng thau đúc viền đinh tán tròn đồng dạng, bề mặt trầy xước phong hóa.<br>- Lòng tráng men nhung màu đặc trưng (Đỏ Royal Crimson / Xanh Navy / Xanh Emerald).<br>- Phù hiệu nổi đúc đồng (Mũ thuyền trưởng & kiếm chéo / Mỏ neo & chìa khóa / Bánh lái 8 nan hoa). Khớp hình học 100% đồng tâm vào ổ cắm thẻ. |
+| 6 | **Đạo Cụ Bảo Vật Trưng Bày (Sacred Display Regalia)** | `sprites/token_admiralty_key.png`<br>`sprites/token_brass_helm.png` | - Vàng đồng thau xỉn, đồng đúc ăn mòn patina sần sùi, phong cách mộc bản cổ điển.<br>- Hoa văn lọng rỗng xuyên thấu 100% Alpha, bóng đổ nội khối nổi bật trên nền nhung của Dais. |
+| 7 | **Xiềng Xích Vô Hiệu Hóa (Stigma Chains)** | `sprites/stigma_iron_chain.png` | - Xích sắt rỉ chéo đan hình chữ X ôm khít phiến thẻ.<br>- Ổ khóa đồng rỉ vảy kèm thẻ đồng khắc chữ "OFF-DUTY" lủng lẳng tự nhiên. |
 
 ---
 
-## 2. Các Nguyên Tắc Thiết Kế & Công Thái Học Cốt Lõi (Ergonomic Principles)
+## 2. Các Nguyên Tắc Công Thái Học & Thẩm Mỹ Cốt Lõi
 
 ### 2.1. Nguyên Tắc Ổ Cắm & Chốt (Socket & Peg Principle)
-- Khi thiết kế thẻ nhân vật hoặc bảng điều khiển có các ổ cắm trạng thái/bổ nhiệm (Sockets):
-  - **Tuyệt đối không nhồi nhét đạo cụ lớn/dài không đồng dạng** vào các lỗ chốt tròn hoặc khe rãnh (ví dụ: không đặt chìa khóa dài hay bánh lái lớn vào lỗ tròn).
-  - BẮT BUỘC chế tác các **chốt ấn chuyên biệt (Peg Coins/Seals)** có hình dáng hình học tương thích tuyệt đối với ổ cắm (hình tròn đúc đồng, men màu faction, biểu tượng thu nhỏ dập nổi).
+- Khi thiết kế thẻ nhân vật hoặc khay thao tác có vị trí chọn/bổ nhiệm/cược (Sockets):
+  - **Tuyệt đối không nhồi nhét đạo cụ lớn, cồng kềnh hoặc không đồng dạng** vào các lỗ chốt tròn hay khe cắm thẻ.
+  - **BẮT BUỘC chế tác các chốt ấn tròn đồng dạng (Peg Coins/Seals):** Khối kim loại tròn đúc viền đinh tán, lòng tráng men faction, biểu tượng dập nổi thu nhỏ, kích thước vừa vặn chính xác với ổ cắm trên thẻ.
 
 ### 2.2. Phân Cấp: Đạo Cụ Trưng Bày vs Đạo Cụ Kích Hoạt (Display Regalia vs Active Pegs)
-- **Đạo cụ Trưng Bày (Sacred Regalia):** Là các bảo vật kích thước đầy đủ (Chìa khóa hải quân, Bánh lái lớn, Súng kíp, Hải đồ cổ) ngự trị trên bục Dais hoặc khay trưng bày trung tâm để tạo tính thẩm mỹ và kể chuyện.
-- **Đạo cụ Kích Hoạt (Interactive Pegs):** Là các token/chốt/con dấu cầm tay được cấp cho người chơi để thao tác cắm/đóng dấu vào vị trí tương tác.
+- **Đạo cụ Trưng Bày (Sacred Regalia):** Là các vật phẩm biểu trưng kích thước lớn (chìa khóa hải quân, bánh lái lớn, rương súng, hải đồ cuộn...) đặt trang trọng trên bục Dais hoặc khay trưng bày để tạo không khí cốt truyện và thẩm mỹ.
+- **Đạo cụ Kích Hoạt (Interactive Pegs):** Là các đồng xu chốt/con dấu cầm tay nhỏ gọn, cấp cho người chơi để thao tác ghim, ấn, đặt cược vào thẻ.
 
-### 2.3. Tối Ưu Diện Tích Thao Tác (Slim Borders & Low-Profile Action Bar)
-- Mọi khay thao tác trung tâm phải có **gờ viền mảnh**, tránh gờ dày cộm chiếm diện tích lòng khay.
-- Nút bấm hành động xác nhận phải là dạng **thanh ray ngang dẹt (low-profile bar)** nằm gọn ở đáy khay, tỷ lệ từ `5:1` đến `7:1`, tuyệt đối không dùng nút khối chữ nhật to cao làm chật chội không gian hiển thị thẻ bài.
+### 2.3. Tối Ưu Diện Tích: Gờ Viền Siêu Mỏng & Thanh Lệnh Dẹt
+- Mọi khay thao tác trung tâm phải duy trì **gờ viền siêu mỏng (< 25px)**, nhường tối đa không gian cho lòng khay.
+- Nút bấm hành động xác nhận phải là **thanh ray ngang dẹt (low-profile bar, tỷ lệ ~6.2 : 1)** nằm nép sát mép đáy khay, tuyệt đối không dùng nút khối chữ nhật to cao làm che khuất hoặc ép nhỏ thẻ bài.
 
----
-
-## 3. Quy Trình Chế Tác & Kiểm Nghiệm Ghép Thử 1:1 (Pre-Composite Loop)
-
-Để đảm bảo chất lượng hình ảnh không bị sai lệch tỉ lệ hay vỡ layout khi sang bước code JSX:
-
-1. **Sinh Asset Đơn Lập (Clean & Standalone):**
-   - Tạo độc lập trên nền đen/đơn sắc tương phản.
-   - Tách nền Alpha sạch 100% bằng script xử lý chuyên dụng (loại bỏ hoàn toàn viền halo, răng cưa).
-2. **Ghép Thử Nghiệm Tự Động (Iterative Pre-Composite Testing):**
-   - Ngay sau khi tách phông một asset mới, **BẮT BUỘC chạy script Python ghép thử asset đó vào bối cảnh thật**:
-     - Ghép Khay vào Bàn (`tabletop_captain_desk.png`) để đo khớp từng pixel.
-     - Ghép Bục/Thẻ lên Khay để kiểm tra mật độ hiển thị (density & padding).
-     - Ghép Chốt/Xiềng xích lên Thẻ để xác minh độ ăn khớp hình học 1:1.
-   - Xuất trình ảnh ghép thử nghiệm (Composite Previews) cho User đánh giá trực quan trước khi chốt.
+### 2.4. Quy Chuẩn Biểu Tượng Chỉ Huy: Mũ Hải Tặc Thay Vì Vương Miện (Captain Symbolism: Pirate Hat Mandate)
+- Trong bối cảnh thế kỷ 18, thời kỳ vàng của cướp biển trong *Feed The Kraken*, vị trí Thuyền trưởng (Captain) **BẮT BUỘC PHẢI ĐƯỢC BIỂU THỊ BẰNG MŨ THUYỀN TRƯỞNG HẢI TẶC (Captain's Bicorn hoặc Tricorn Pirate Hat)** (chạm khắc gỗ, đúc đồng thau hoặc thêu chỉ vàng, có thể gắn lông vũ hoặc huy hiệu mỏ neo/đầu lâu nhỏ).
+- **TUYỆT ĐỐI NGHIÊM CẤM SỬ DỤNG VƯƠNG MIỆN HOÀNG GIA (Crown):** Việc dùng vương miện hoàng gia là sai lệch hoàn toàn về bối cảnh lịch sử và art style của trò chơi, làm giao diện biến chất sang thể loại hiệp sĩ/vua chúa fantasy thời trung cổ, gây lạc tông nghiêm trọng với thế giới hải tặc, hải quân và tà giáo biển sâu.
 
 ---
 
-## 4. Công Thức Prompt Chuẩn Vàng (Golden Prompting Formula)
+## 3. Quy Trình Chế Tác & Vòng Lặp Ghép Thử 1:1 (Pre-Composite Loop)
 
-Khi sử dụng công cụ sinh ảnh cho phong cách "Eldritch Parchment":
+Mọi asset mới khi được chế tác phải trải qua vòng lặp kiểm nghiệm ghép thử bằng script Python:
+
+1. **Sinh Asset Đơn Lập (Standalone on Neutral Background):**
+   - Sinh độc lập trên nền đơn sắc (trắng sạch hoặc đen tuyền), tuyệt đối không crop từ mockup.
+   - Tách nền Alpha 100% bằng script chuyên dụng, khử triệt để viền sáng/halo.
+2. **Kiểm Nghiệm Ghép Thử 1:1 Bắt Buộc (Mandatory Pre-Composite Test):**
+   - Chạy script Python ghép thử asset mới vào bộ asset nền tảng T064 đã duyệt:
+     - Ghép Khay mới vào khoang Central Stage (1466 × 700 px) để đo độ khớp từng pixel.
+     - Ghép Thẻ/Bục vào lòng Khay để kiểm tra độ thoáng, lề đệm (padding) và góc nhìn 90° Flat Lay.
+     - Ghép Chốt/Đạo cụ vào Thẻ để kiểm chứng độ đồng tâm 100% của ổ cắm.
+   - Xuất trình cả ảnh Standalone và ảnh Ghép thử 1:1 cho User đánh giá trước khi chuyển bước.
+
+---
+
+## 4. Công Thức Prompt Chuẩn Vàng (Golden Prompting Formula - Dựa Trên T064)
+
+Khi viết prompt tạo asset cho phong cách "Eldritch Parchment", AI BẮT BUỘC sử dụng cấu trúc prompt đã tạo nên thành công của T064:
 
 - **Cụm từ bắt buộc (Positive Mandates):**
-  `"Orthographic 90-degree perpendicular flat lay top-down view"`, `"isolated standalone UI game asset on pure pitch black background"`, `"hand-inked illustration style, slight organic ink tremor, Darkest Dungeon and Don't Starve aesthetic"`, `"weathered antique materials: aged oak wood grain, verdigris brass, tarnished copper patina, cracked enamel, hand-stitched moss-green leather"`, `"warm candlelight chiaroscuro lighting, soft directional shadows"`.
+  `"Orthographic 90-degree perpendicular flat lay top-down view"`, `"isolated standalone UI game asset on pure neutral background"`, `"hand-drawn ink outlines with gouache and watercolor texture, slight organic ink tremor, dark fantasy eldritch parchment aesthetic, Darkest Dungeon style"`, `"antique weathered materials: aged oak wood grain, verdigris brass bevel with circular dome rivets, tarnished copper patina, cracked enamel, hand-stitched leather"`, `"warm candlelight chiaroscuro lighting, soft directional shadows"`.
 - **Cụm từ cấm kỵ (Negative Constraints):**
-  `"NO isometric perspective"`, `"NO tilted 3D angle"`, `"NO modern glossy bevel"`, `"NO neon gradients"`, `"NO floating disconnected props"`, `"NO white flat digital borders"`.
+  `"NO isometric perspective"`, `"NO tilted 3D angle"`, `"NO modern glossy digital gradient"`, `"NO neon glow"`, `"NO floating disconnected props"`, `"NO white halo edge"`, `"NO thick bulky borders"`.
 
 ---
 
-## 5. Bản Đồ Áp Dụng Cho Các Phase Tiếp Theo
+## 5. Bản Đồ Áp Dụng Chuẩn Vàng T064 Cho Các Phase Gameplay Tiếp Theo
 
-| Task ID | Tên Phase / Màn Hình | Khay Thao Tác Chuyên Biệt | Thẻ Tương Tác | Đạo Cụ / Chốt / Nút Độc Bản |
+| Task ID | Tên Phase / Màn Hình | Khay Thao Tác Chuyên Biệt (Chuẩn 1466×700, Gờ <25px) | Thẻ Tương Tác (Chuẩn Gỗ/Da T064) | Đạo Cụ Trưng Bày & Chốt Ấn Độc Bản (Chuẩn Peg T064) |
 | :---: | :--- | :--- | :--- | :--- |
-| **T065** | **Navigation Phase** (Quyết định hải trình) | Khay hải đồ da dê viền đồng cổ | Thẻ bài hải đồ (Navigation Cards: Vàng/Đỏ/Xanh) | La bàn dẫn hướng, khay rút 3 lá & hòm hủy bài bí mật |
-| **T066** | **Mutiny Phase** (Bỏ phiếu nổi loạn) | Thảm nỉ cược súng đỏ thẫm viền sắt rỉ | Thẻ bài nổi loạn của từng thủy thủ | Súng kíp đặt cược, hòm đạn, nút chốt cược súng |
-| **T067** | **Gun Duel / Execution** (Đấu súng & Tử hình) | Khay gỗ phong xám, dấu máu khô | Thẻ mục tiêu / Thẻ can thiệp | Súng ngắn lên đạn, đạn chì, nút bấm bóp cò |
-| **T068** | **Cult Ritual** (Nghi thức Tà giáo) | Bàn thờ tế đá khắc ký tự rêu phong | Thẻ tín đồ / Thẻ nghi lễ | Xúc tu bạch tuộc đồng, huy hiệu Cultist, triện mực tím |
+| **T065** | **Mutiny Phase** (`MutinyBoard.jsx` - Bỏ phiếu nổi loạn) | Khay gỗ sồi bọc da thuộc cược súng đen/đỏ thẫm, nẹp sắt rỉ | Thẻ cược súng của từng thủy thủ (khoét ổ cắm súng tròn) | Hòm đạn niêm phong, chốt cược súng tròn đồng dạng, thanh lệnh chốt phiếu dẹt |
+| **T066** | **Navigation Phase** (`NavigationPhase.jsx` - Điều hướng hải trình) | Khay hải đồ da dê viền đồng cổ chạm hoa văn | Thẻ bài hải đồ (Navigation Cards: Vàng/Đỏ/Xanh) | La bàn dẫn hướng đồng thau, khay rút 3 lá & hòm hủy bài bí mật |
+| **T067** | **MapBoardUI** (`MapBoardUI.jsx` - Hải đồ toàn cảnh) | Nền giấy da dê phong hóa toàn diện, vệt ố, mép rêu | Hải trình mực lông vũ nét run, ô sự kiện đồng cổ | Tàu buồm gỗ sẫm màu, kim la bàn chỉ phương hướng |
+| **T068** | **EndGame** (`EndGame.jsx` - Kết thúc ván đấu) | Khay gỗ mục chiến thắng theo phe (Hải quân / Hải tặc / Tà giáo) | Thẻ lật mở toàn bộ vai trò người chơi | Vương miện chiến thắng, huy hiệu faction vàng đúc, nút lệnh gỗ mun |

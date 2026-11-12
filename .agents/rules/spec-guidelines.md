@@ -1,5 +1,5 @@
 ---
-trigger: always_on
+trigger: model_decision
 ---
 
 # QUY TẮC LÀM VIỆC VỚI TÀI LIỆU ĐẶC TẢ (SPECIFICATIONS)

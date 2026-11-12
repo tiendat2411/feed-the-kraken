@@ -1,5 +1,5 @@
 ---
-trigger: always_on
+trigger: model_decision
 ---
 
 # QUY TẮC QUẢN LÝ CHẤT LƯỢNG MÃ NGUỒN (CODE QUALITY & SPEC ALIGNMENT)

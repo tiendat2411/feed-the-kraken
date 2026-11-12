@@ -73,7 +73,7 @@ Giao diện Feed the Kraken phải gợi lên cảm giác bạn đang ngồi tro
 
 | Tên Token | Hex | Vai trò |
 |---|---|---|
-| `--gold` | `#C9A84C` | Vàng đồng thau cổ — Vương miện Captain, huy hiệu, viền card quan trọng |
+| `--gold` | `#C9A84C` | Vàng đồng thau cổ — Mũ Captain hải tặc, huy hiệu, viền card quan trọng |
 | `--gold-dim` | `#8B7535` | Vàng xỉn — Viền mờ, chi tiết trang trí |
 | `--firelight` | `#E8A63E` | Ánh lửa ấm — Nguồn sáng chính, glow effect ấm |
 | `--ember` | `#D4622A` | Than hồng — Cảnh báo, timer gấp |
@@ -481,35 +481,36 @@ export default {
 
 ---
 
-## 11. The Golden Benchmark Standard: Tactile Command Architecture (Bộ Chuẩn Vàng Kiến Trúc & Asset)
+## 11. The Golden Benchmark Standard: Tactile Command Architecture (Bộ Chuẩn Vàng Kiến Trúc & Asset T064)
 
-> Được đúc kết và chuẩn hóa chính thức từ thành công của Task T063 & T064. Toàn bộ các màn hình/phase tiếp theo (T065 - T068) lấy các asset và quy tắc này làm thước đo chuẩn mực (Ground Truth Anchor).
+> **Mục tiêu:** Được đúc kết và chuẩn hóa chính thức từ thành công độc tôn của **Task T064 (`CrewAppointment.jsx`)**. Toàn bộ các màn hình/phase tiếp theo (T065 - T068) BẮT BUỘC lấy **trọn vẹn bộ 10 asset độc bản của T064** làm thước đo chuẩn mực (Exclusive Ground Truth Anchor). 
+> 
+> *Lưu ý:* Bàn làm việc Thuyền trưởng `tabletop_captain_desk.png` (T063) chỉ là khung sân khấu chứa (Host Container/Stage Frame) cung cấp khoang Central Stage (1466 × 700 px), **KHÔNG PHẢI là asset mẫu tham chiếu chất liệu hay phong cách cho việc chế tác asset của các phase gameplay**.
 
-### 11.1 Thư Viện Asset Mẫu Chuẩn Vàng (Golden Reference Library)
-1. **Sân Khấu Bàn Làm Việc (`backgrounds/tabletop_captain_desk.png`):**
-   - Khoang trung tâm kích thước chuẩn **1466 × 700 px** (Tỷ lệ vàng **2.094 : 1**). Mọi khay thao tác trung tâm phải khớp 1:1 với kích thước này để tránh co giãn.
-2. **Khay Thao Tác Chuyên Dụng (`frames/tray_captain_command.png`):**
-   - Gờ viền kim loại đồng xanh verdigris kết hợp gỗ mun **siêu mỏng (< 25px)** để tối ưu diện tích tương tác lòng khay da thuộc xanh rêu khâu chỉ đôi.
-3. **Bục Trưng Bày Đạo Cụ (`frames/dais_officers_cradle.png`):**
-   - 3 khoang lót nhung sâu thẳm: Nhung đen Thuyền trưởng, Nhung lam Lieutenant, Nhung ngọc Navigator.
-4. **Phiến Thẻ Thủy Thủ (`frames/tablet_crew_plank.png`):**
+### 11.1 Thư Viện 10 Asset Mẫu Chuẩn Vàng Độc Tôn (T064 Golden Reference Library)
+1. **Khay Thao Tác Chuyên Dụng (`frames/tray_captain_command.png`):**
+   - Khớp 1:1 khoang Central Stage (**1466 × 700 px**, tỷ lệ vàng **2.094 : 1**). Gờ viền kim loại đồng xanh verdigris kết hợp gỗ mun **siêu mỏng (< 25px)** để tối ưu diện tích tương tác lòng khay da thuộc xanh rêu khâu chỉ đôi.
+2. **Bục Trưng Bày Đạo Cụ (`frames/dais_officers_cradle.png`):**
+   - 3 khoang lót nhung sâu thẳm mang sắc thái faction: Nhung đen Thuyền trưởng, Nhung lam Lieutenant, Nhung ngọc Navigator.
+3. **Phiến Thẻ Thủy Thủ (`frames/tablet_crew_plank.png`):**
    - Gỗ sồi phong hóa, cửa sổ porthole lọng lỗ tròn xuyên thấu viền đinh tán, bảng tên gỗ mun chìm và 2 ổ cắm chốt tròn.
-5. **Nút Chốt Đồng Tròn Công Thái Học (`buttons/btn_peg_lt.png`, `buttons/btn_peg_nav.png`):**
-   - Khối đồng thau đúc viền đinh tán, tráng men lam/ngọc lục bảo, dập nổi mỏ neo/bánh lái, khớp hình học 1:1 vào ổ cắm trên thẻ.
-6. **Thanh Lệnh Hành Động Dẹt (`buttons/btn_ratify_command.png`):**
+4. **Bộ Ba Chốt Ấn Tam Sắc Đồng Dạng (`buttons/btn_peg_captain.png`, `buttons/btn_peg_lt.png`, `buttons/btn_peg_nav.png`):**
+   - Khối đồng thau đúc viền đinh tán, tráng men đỏ nhung Royal Crimson/xanh lam Navy/xanh ngọc lục bảo Emerald, dập nổi phù hiệu mũ thuyền trưởng + kiếm chéo / mỏ neo / bánh lái, khớp hình học 1:1 đồng tâm vào ổ cắm trên thẻ.
+5. **Thanh Lệnh Hành Động Dẹt (`buttons/btn_ratify_command.png`):**
    - Dạng thanh ray ngang dẹt tỉ lệ **6.2 : 1**, chữ Pirata One khắc nổi kèm triện sáp đỏ đúc sọ người, không chiếm dụng chiều dọc của khay.
-7. **Đạo Cụ Bảo Vật (`sprites/token_admiralty_key.png`, `sprites/token_brass_helm.png`):**
+6. **Đạo Cụ Bảo Vật Trưng Bày (`sprites/token_admiralty_key.png`, `sprites/token_brass_helm.png`):**
    - Vàng đồng thau xỉn, đồng đúc ăn mòn patina, lọng rỗng xuyên thấu 100% Alpha.
-8. **Xiềng Xích Vô Hiệu Hóa (`sprites/stigma_iron_chain.png`):**
+7. **Xiềng Xích Vô Hiệu Hóa (`sprites/stigma_iron_chain.png`):**
    - Xích sắt rỉ chéo đan chữ X, ổ khóa đồng rỉ vảy kèm thẻ đồng "OFF-DUTY".
 
 ### 11.2 Các Quy Tắc Công Thái Học & Thẩm Mỹ Cốt Lõi
 - **Quy tắc Ổ cắm & Chốt (Socket & Peg Principle):** Khi thẻ nhân vật có lỗ chốt tròn, chốt cắm vào phải là nút coin tròn đồng dạng, không nhồi nhét đạo cụ dài/lớn.
 - **Phân tách Đạo cụ Trưng bày vs Đạo cụ Kích hoạt:** Đạo cụ lớn nằm trên bục Dais/giá đỡ; chốt ấn cầm tay (Pegs) cắm vào thẻ.
+- **Quy Chuẩn Biểu Tượng Chỉ Huy (Captain Symbolism: Pirate Hat Mandate):** Vị trí Thuyền trưởng (Captain) trong *Feed The Kraken* **BẮT BUỘC PHẢI ĐƯỢC BIỂU THỊ BẰNG MŨ THUYỀN TRƯỞNG HẢI TẶC (Captain's Bicorn hoặc Tricorn Pirate Hat)** (chạm khắc gỗ, đúc đồng thau hoặc thêu chỉ vàng, có gắn lông vũ hoặc phù hiệu đầu lâu/mỏ neo), **TUYỆT ĐỐI NGHIÊM CẤM DÙNG VƯƠNG MIỆN HOÀNG GIA (Crown)**. Vương miện làm lạc tông nghiêm trọng sang thể loại hiệp sĩ/vua chúa fantasy phong kiến, phá vỡ bối cảnh cướp biển thế kỷ 18.
 - **Tối ưu hóa Gờ Viền & Chiều Cao:** Gờ khay mỏng (< 25px), nút bấm thanh ray ngang dẹt (< 55px chiều cao) để bảo toàn diện tích tối đa cho các thẻ bài tương tác.
 - **Vòng Lặp Ghép Thử 1:1 (Pre-Composite Loop):** Bắt buộc chạy script Python ghép thử nghiệm asset vào bối cảnh thật trước khi xuất trình cho User nghiệm thu.
 
 ---
 
-> **Version:** 1.2 | **Approved:** 2026-09-25 | **Changes:** Cập nhật Bộ chuẩn vàng Golden Benchmark Standards từ Task T063 & T064, chuẩn hóa tỷ lệ khay 1466 × 700 px (2.094:1), gờ viền siêu mỏng, nút chốt tròn công thái học, thanh lệnh ngang dẹt và vòng lặp ghép thử nghiệm 1:1.
+> **Version:** 1.4 | **Approved:** 2026-10-03 | **Changes:** Bổ sung Quy chuẩn Biểu tượng Chỉ huy (Mũ Hải tặc thay vì Vương miện), cập nhật chuẩn vàng về texture mộc bản Darkest Dungeon và kiểm soát vi hạt kim loại cho bục Dais và các phase gameplay.
 

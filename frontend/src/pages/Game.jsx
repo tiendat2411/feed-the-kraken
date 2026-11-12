@@ -500,7 +500,7 @@ const Game = () => {
 
           {/* ── Zone 2: Central Stage (In-Desk Brass Frame Interior: Exactly bounded by engraved brass rim) ── */}
           <div
-            className="absolute z-10 overflow-hidden"
+            className="absolute z-10 overflow-visible"
             style={{
               left: '11.82%',
               right: '11.82%',
@@ -563,19 +563,17 @@ const Game = () => {
                   onAppointTeam={handleAppointTeam}
                 />
               ) : (
-                /* Phase: Mutiny & Voting */
-                <div className="w-full h-full overflow-y-auto p-2 sm:p-4 bg-[#0C0907]/90">
-                  <MutinyBoard 
-                    room={room}
-                    currentUserId={effectiveUserId}
-                    myRole={myRole || room.myRole}
-                    onAppointTeam={handleAppointTeam}
-                    onSubmitVote={handleSubmitVote}
-                    onConfirmOutcome={handleConfirmOutcome}
-                    onEliminateTieCandidate={handleEliminateTieCandidate}
-                    onCutTongue={handleCutTongue}
-                  />
-                </div>
+                /* Phase: Mutiny & Voting (Task T065) - 1:1 In-Frame Tray */
+                <MutinyBoard 
+                  room={room}
+                  currentUserId={effectiveUserId}
+                  myRole={myRole || room.myRole}
+                  onAppointTeam={handleAppointTeam}
+                  onSubmitVote={handleSubmitVote}
+                  onConfirmOutcome={handleConfirmOutcome}
+                  onEliminateTieCandidate={handleEliminateTieCandidate}
+                  onCutTongue={handleCutTongue}
+                />
               )}
             </div>
           </div>
