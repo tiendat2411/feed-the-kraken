@@ -1,114 +1,68 @@
-# ⚓ FEED THE KRAKEN — SESSION HANDOFF CONTEXT & ROADMAP
+# ⚓ FEED THE KRAKEN — SESSION CONTEXT & ARCHITECTURAL HANDOFF
 
-> **Tài liệu lưu trữ ngữ cảnh chuyển giao phiên làm việc (Session Handoff Context)**  
-> **Dự án:** Feed The Kraken (Real-time Multiplayer Hidden Role Game)  
-> **Ngày cập nhật:** 2026-09-08  
-> **Nhánh hiện tại:** `backend-testing-and-fix` (base từ `master`)  
-> **Trạng thái:** Tập trung kiểm thử backend logic, real-time sync và xử lý lỗi vận hành website (Phase 10 Dynamic Track).
-
+> **Last Updated:** 2026-11-27  
+> **Branch:** `master` (unified `ui-revamp-rebase` + `backend-testing-and-fix`)  
+> **Current Focus:** Phase 8 / Task T047 — Deploying unified `master` to Render (Backend) & Vercel (Frontend); **Task T066 (`NavigationPhase.jsx`)** paused at **Step B1 (Gate B1 🎯)**.
 
 ---
 
-## 1. 📋 TỔNG HỢP CÔNG VIỆC ĐÃ HOÀN THÀNH
+## 1. Active Project & Governance Structure
 
-### A. Giao diện & Kiến trúc Command In-Game (Phase 9.1 & 9.2)
-1. **Design System "Eldritch Parchment" & Typography:**
-   - Đồng bộ 100% theme hàng hải huyền bí, gỗ sồi phong hóa, kim loại đồng thau, viền đinh rỉ, ngọc trạng thái verdigris/ruby.
-   - Typography tuân thủ 100% font Gothic hàng hải `Pirata One` (tiêu đề) và `Cinzel` (nhãn/text phụ).
-   - Ngôn ngữ hiển thị trên UI Frontend đạt **100% Tiếng Anh hàng hải** (Rule 7).
-2. **Trang Chủ (`Home.jsx` - Task T058):**
-   - Background đại dương huyền bí kết hợp Vignette + DustParticles bay nhẹ.
-   - Khung gỗ trung tâm `PanelWood` chứa `CardParchment`, các nút bấm `ButtonWood` đổ bóng 3D.
-3. **Trang Phòng Chờ (`Lobby.jsx` - Task T059):**
-   - Bố cục 12 cột cân xứng: 7 cột danh sách thủy thủ (`CrewPlate.jsx`) + 5 cột Sổ hải đồ (`CardParchment.jsx`) + Bộ chọn Avatar cướp biển + Nút Bánh lái `START VOYAGE`.
-   - Bảng Room Code bằng đồng khắc gỉ với tính năng bấm sao chép mã phòng.
-4. **Kiến Trúc In-Game Command Layout (`Game.jsx`, `GameHeader.jsx`, `CrewSeatingDrawer.jsx` - Task T061):**
-   - **Dual-Pane Layout:** 60% Bản đồ hải trình bên trái + 40% Bàn điều khiển thao tác bên phải.
-   - **Thanh Header gỗ sồi (`GameHeader.jsx`):** Căn giữa Map Board HUD, tích hợp ngọc online/offline, nút âm thanh hàng hải, nút Dissolve/Leave room.
-   - **HUD Tracker Badges:** Huy hiệu theo dõi trực quan số lượng bài thời gian thực trên Map: `Deck: X 🎴`, `Discard: X 🗑️`, `Logbook: X/2 📖`, `Rituals: X 🔮`, `Supply Line: Crossed/Not Crossed 📦`.
-   - **Drawer Kéo Thông Minh (`CrewSeatingDrawer.jsx`):**
-     - Đáy thanh bottom bar trở thành chính Header của ngăn kéo, đóng/mở qua **Tay nắm Bạch tuộc bằng đồng (`handle_drawer_brass.png`)**.
-     - **Tab A (Seating Radar):** Bàn tròn la bàn 11 người chơi, **tăng kích thước avatar thêm +30%**, hiển thị chiều quay kim đồng hồ, mũ Thuyền trưởng, huy chương Thuyền phó, la bàn Hoa tiêu, súng `🔫 X`, cảnh báo say rượu và Tà giáo bí mật.
-     - **Tab B (Crew Roster):** Lưới **2 cột** với các tấm thẻ gỗ sồi lớn (`CrewPlate.jsx`).
-   - **Khắc Vết Roi Máu Tra Khảo Flogging (`CrewPlate.jsx`):**
-     - Tích hợp 3 sprite vết chém đẫm máu được căn chính giữa phiến gỗ sồi: `NOT A SAILOR` (`flog_not_sailor.png`), `NOT A PIRATE` (`flog_not_pirate.png`), `NOT A CULTIST` (`flog_not_cultist.png`).
-     - Tăng **+30% kích thước** các icon chức vụ & trạng thái bên góc phải thẻ gỗ.
-     - **Loại bỏ icon Room Host** khỏi thẻ người chơi trong game để tránh nhầm lẫn với Thuyền trưởng.
+To eliminate context bloat and outdated instructions from earlier model generations, the workspace customization system is organized as follows:
+- **Constitution (`.specify/memory/constitution.md` v2.0.0):** Authoritative backend rules, anti-cheat per-player state sanitization, session reconnection, player-controlled pacing, and 100% Nautical English UI invariants.
+- **Always-On Rules (`.agents/rules/`):**
+  - `root-rule.md`: Source-of-truth hierarchy, task/context sync, language invariants, and anti-pollution scratch mandate (`<appDataDir>/brain/<conversation-id>/scratch/`).
+  - `rule-git-workflow.md`: Explicit user approval gate + Conventional Commits before `git commit` / `git push`.
+- **Conditional Rules (`trigger: model_decision`):**
+  - `rule-frontend-ui.md`: *Eldritch Parchment* palette, unified `'Pirata One'` font, Pirate Hat Captain symbolism (no crowns), zero stock emojis, `1466 × 700` tabletop geometry, Bespoke Uniqueness, and Socket & Peg ergonomics.
+  - `rule-code-quality.md`: Domain/Socket/UI separation, invariant validation, idempotency, and build/test checks.
+  - `spec-guidelines.md`: 4-tier SDD specification templates (`BR`, `UC`, `ENT`, `AC`).
+- **Project UI Skill (`.agents/skills/eldritch-ui-sop/SKILL.md`):** Progressive 7-step Track B workflow with 3 user approval gates (`Gate B1` Matrix ➔ `Gate B2` Mockup ➔ `Gate B3` Sequential Atomic Asset Loop via `image-generator` subagent + Python 100% Alpha extraction & 1:1 Pre-Composite verification).
 
 ---
 
-### B. Sửa Lỗi Logic Game & Đồng Bộ Trạng Thái Realtime
-1. **Lỗi Đồng Bộ Thẻ Bài Hoa Tiêu (Navigator Stale Cards Bug - UC-009, UC-010):**
-   - *Nguyên nhân:* State `privateCards` cũ của lượt Thuyền phó chiếm quyền ưu tiên hơn `room.myNavigationCards`.
-   - *Khắc phục:* `NavigationPhase.jsx` ưu tiên đọc dữ liệu `room.myNavigationCards` từ server; `Game.jsx` đăng ký listener `NAVIGATOR_CARDS_SECRET` và `NAVIGATION_CARD_EXECUTED`; Backend phát song song sự kiện tới socket riêng của Hoa tiêu.
-2. **Sự Kiện Thu Nạp Tà Giáo Khi Hết Mục Tiêu (Cult Conversion Fallback - UC-015 AC-3):**
-   - Khi không còn người chơi hợp lệ để thu nạp (`convertibleCrew.length === 0`), Cult Leader nhận thông báo và nút `END RITUAL & BRING DAWN ➔`, gửi `targetPlayerId = null` để kết thúc đêm êm đẹp mà không bị kẹt state game.
-3. **Hiển Thị Kết Quả Soi Phòng Cabin Search (UC-013 AC-1):**
-   - Thuyền trưởng nhận modal thông báo riêng phe phái của người bị soi (Cultist hiển thị xúc tu bí mật `CULTIST_TENTACLE`).
-4. **Thông Báo Công Khai Khi Bốc Thẻ Cult Uprising (UC-015):**
-   - Cả phòng nhận thông báo về loại nghi thức trước khi bắt đầu giai đoạn nhắm mắt ban đêm.
-5. **Thông Báo Người Bị Thu Nạp & Nhận Mặt Cult Leader (UC-015):**
-   - Người chơi bị thu nạp nhận thông báo riêng và nhìn thấy ID của Cult Leader.
+## 2. In-Game Tabletop Geometry & Coordinate Ground Truth (T063 – T065)
+
+All in-game action phases (`CrewAppointment`, `MutinyBoard`, `NavigationPhase`, `MapBoardUI`) mount inside `Game.jsx`'s Captain's Desk container:
+
+| Zone | Asset / Container | Exact Coordinates & Dimensions | Notes |
+| :--- | :--- | :--- | :--- |
+| **Ambient Cabin** | `backgrounds/cabin_room_bg.jpg` | Full viewport background | Dark chiaroscuro ship cabin + `Vignette` + `DustParticles`. |
+| **Captain's Desk** | `backgrounds/tabletop_captain_desk.png` | `1920 × 1069 px` (`aspect-[1920/1069]`) | 90° orthographic flat-lay oak desk (`w-[96vw] max-w-[1500px]`). |
+| **Central Stage** | In-desk brass opening (`Game.jsx`) | `left: 11.82%, right: 11.82%, top: 18.15%, bottom: 16.37%` ➔ **`1466 × 700 px` (`2.094 : 1`)** | `overflow-visible` container (`tx0=227, ty0=194` on `1920×1069` desk). Phase trays fit `1:1` (`inset-0 w-full h-full`) with ultra-thin rims (`< 25px`). |
+| **Top Phase Dais** | `dais_*` (`1346 × 389 px`) | `top: -6.6%, left: 50% (-translate-x-1/2), width: 52%` | Horizontal beam kisses top tray border while Captain's bicorn hat crest protrudes slightly above. |
+| **Tabletop Controls Dock** | External desk plank zone (`Section C`) | `top: 102.5%, height: 14.0%, left: 4%, right: 4%` | Established in T065: primary steppers & action bars sit on the dark oak desk planks *below* the tray's bottom brass rim, freeing 100% of the tray canvas for cards/dockets. |
+| **Action Desk Trigger** | `sprites/scroll_action_desk_trigger.png` | Right-side desk margin | Sole toggle between `MapBoardUI` and the active phase overlay (no extra close/peek tabs inside the tray). |
+| **Under-Drawer** | `frames/drawer_empty_shell.png` | Non-sticky below desk bottom edge | Houses Tab A (`drawer_radar_base.png` Seating Radar) & Tab B (`card_crew_dossier.png` Crew Roster). |
 
 ---
 
-## 2. 🗂️ CÁC TÀI LIỆU & ASSET MỚI ĐÃ TẠO
+## 3. Existing UI Asset Inventory (`frontend/src/assets/ui/`)
 
-### Asset Sprites & Frames Mới:
-- `frontend/src/assets/ui/sprites/badge_captain_hat.png`: Mũ Thuyền trưởng da thuộc cướp biển.
-- `frontend/src/assets/ui/frames/wood_bottom_bar.png`: Thanh đáy gỗ sồi 14:1 với góc kim loại verdigris.
-- `frontend/src/assets/ui/frames/input_wood_slot_clean.png`: Khung rãnh gỗ đục tinh xảo cho 2 tab Radar / Roster.
-- `frontend/src/assets/ui/sprites/flog_not_sailor.png`: Vết chém quất roi máu "NOT A SAILOR".
-- `frontend/src/assets/ui/sprites/flog_not_pirate.png`: Vết chém quất roi máu "NOT A PIRATE".
-- `frontend/src/assets/ui/sprites/flog_not_cultist.png`: Vết chém quất roi máu "NOT A CULTIST".
+### A. Global Reusable System Tokens (Allowed Across Phases)
+- **Environment:** `backgrounds/cabin_room_bg.jpg`, `backgrounds/tabletop_captain_desk.png`, `sprites/scroll_action_desk_trigger.png`.
+- **Status & Resource Sprites:** `sprites/gem_emerald_online.png`, `sprites/gem_ruby_offline.png`, `sprites/icon_flintlock_pistol.png`, `sprites/icon_silence_cut_tongue.png`, `sprites/badge_captain_hat.png`, `sprites/stigma_iron_chain.png`, `sprites/stigma_tie_eliminated.png`, `sprites/token_admiralty_key.png`, `sprites/token_brass_helm.png`.
 
-### Tài Liệu & Metadata:
-- `README.md`: Trang tài liệu giới thiệu GitHub chuyên nghiệp, đầy đủ lore, luật chơi, kiến trúc, tech stack và hướng dẫn chạy.
-- `spec/features/007-frontend-ui-revamp/`: Bộ đặc tả Feature 007, Art Direction Guide, Theme Tokens và Use Cases (UC-021, UC-022, UC-023).
+### B. Completed Phase-Specific Bespoke Kits (Reference Anchors Only — Do Not Recycle as Core Frames)
+- **T062 (`RoleReveal.jsx`):** `frames/card_tarot_front.png`, `frames/card_tarot_back.png`, `sprites/emblem_{sailor,pirate,cultist,cult_leader}.png`, `sprites/seal_{sailor_admiralty,pirate_mutineer,cult_eldritch}.png`, `sprites/title_role_*.png`, `sprites/kraken_eyes_glow.png`.
+- **T064 (`CrewAppointment.jsx`):** `frames/tray_captain_command.png`, `frames/dais_officers_cradle.png`, `frames/tablet_crew_plank.png`, `buttons/btn_peg_{captain,lt,nav}.png`, `buttons/btn_ratify_command.png`.
+- **T065 (`MutinyBoard.jsx`):** `frames/tray_mutiny_velvet.png`, `frames/dais_mutiny_command_stakes.png`, `frames/docket_mutiny_sailor.png`, `frames/frame_stepper_counter.png`, `buttons/btn_stepper_{minus,plus}.png`, `buttons/btn_lock_bid.png`, `buttons/btn_eliminate_candidate.png`, `sprites/plaque_{status_deliberating,status_committed,revealed_guns}.png`.
 
----
-
-## 3. 🎯 LỘ TRÌNH KIỂM THỬ: PHASE 10 (DYNAMIC TRACK)
-
-Trong nhánh `backend-testing-and-fix`, quy trình kiểm thử và sửa lỗi diễn ra như sau:
-1. **Chạy thử nghiệm:** Thực hiện chơi thử trên website (người dùng thật hoặc phối hợp headless bots).
-2. **Ghi nhận lỗi:** Ngay khi phát hiện bug/lỗi logic/sai lệch trạng thái, ghi nhận task mới vào Phase 10 của `task.md`.
-3. **Phân tích & Khắc phục:** Điều tra nguyên nhân gốc rễ, sửa code backend/frontend tương ứng, bảo toàn tính toàn vẹn (invariants) và viết test nếu cần.
-4. **Xác nhận:** Đánh dấu hoàn thành trên `task.md` và commit.
-
-
-| Task ID | Component | Mô tả công việc cần làm |
-| :--- | :--- | :--- |
-| **T062** | `RoleReveal.jsx` | *(Đã hoàn thành ✅)* Thẻ Tarot cổ 3D Flip 180°, mặt sau da thuộc nứt + xúc tu la bàn đồng cổ, mặt trước giấy da dê + biểu tượng phe mực phai, Night overlay mắt Kraken tím eldritch-pulse. |
-| **T063** | `MutinyBoard.jsx` | Bàn gỗ cược súng nổi loạn, đồng tiền vàng / flintlock SVG, rương gỗ bản lề gỉ, screen shake `gunShake` khi công bố, xếp hạng súng + trao Mũ Thuyền trưởng. |
-| **T064** | `NavigationPhase.jsx` | Bàn điều hướng hải trình, 3 thẻ bài da dê cổ mực phai (Blue Sailor, Red Pirate, Yellow Cult), hiệu ứng chọn viền vàng + firelight glow, loại thẻ trượt mờ. |
-| **T065** | `MapBoardUI.jsx` | Hoàn thiện toàn diện Hải đồ cổ da dê (gradient parchment-dim, vệt ố, mép rêu moss-dim), đường mực lông vũ SVG nét run, ô sự kiện SVG + popover, tàu buồm gỗ tối `shipBob`. |
-| **T066** | `EndGame.jsx` | Màn hình chiến thắng theo từng phe (Sailor = bình minh ấm, Pirate = lửa đỏ Jolly Roger, Cult = xúc tu tím bùng nổ), lật mở đồng loạt vai trò trên bàn gỗ mục, nút quay lại/rời phòng `ButtonWood`. |
-| **T067** | **Polish & Verification** | Kiểm tra responsive 375px-1920px+, 60 FPS performance, `prefers-reduced-motion`, WCAG AA contrast, chạy `npm run build` xác nhận không lỗi. |
+### C. Sandbox Test Routes (`frontend/src/App.jsx`)
+- `/test/role-reveal` (`TestRoleReveal.jsx`)
+- `/test/crew-appointment` & `/test-crew-appointment` (`TestCrewAppointment.jsx`)
+- `/test-mutiny`, `/test/mutiny`, `/test/mutiny-board` (`TestMutinyBoard.jsx`)
 
 ---
 
-## 4. 📌 QUY TRÌNH THỰC HIỆN BẮT BUỘC: TRACK B 6 BƯỚC (THEO RULE-UI-REVAMP-SOP.MD)
+## 4. Next Immediate Work: Resume Task T066 (`NavigationPhase.jsx`)
 
-Đối với **TẤT CẢ CÁC TASK GIAO DIỆN (T062 -> T066)**, AI **TUYỆT ĐỐI KHÔNG ĐƯỢC NHẢY VÀO CODE NGAY**. Phải tuân thủ nghiêm ngặt 6 bước:
-
-```text
-[Bước B1: Generate Mockup & Trình Bày Bố Cục] ➔ [CỔNG CHẶN: Chờ User Duyệt 🎯]
-   ↓ (Sau khi User duyệt)
-[Bước B2: Bóc Tách & Tách Phông PNG Trong Suốt (Atomic Sprites)] (Nghiêm cấm nướng chết text)
-   ↓
-[Bước B3: Lưu Trữ Vào frontend/src/assets/ui/]
-   ↓
-[Bước B4: Code Component & Layering] (Bảo toàn 100% Game Logic & State)
-   ↓
-[Bước B5: Thẩm Định Trực Quan 1:1 & Build Check (npm run build)]
-   ↓
-[Bước B6: Cập Nhật task.md & Đề Xuất Git Commit]
-```
-
-### Hướng Dẫn Mở Đầu Cho Conversation Mới:
-Khi bắt đầu conversation mới, người dùng sẽ yêu cầu làm **Task T062 (`RoleReveal.jsx`)**.  
-AI **BẮT BUỘC** phải:
-1. Đọc `.agents/rules/rule-ui-revamp-sop.md` và `spec/features/007-frontend-ui-revamp/art-direction-guide.md`.
-2. Bắt đầu bằng **Bước B1**: Sử dụng công cụ `generate_image` để tạo bản vẽ Mockup Thẻ bài Tarot cổ (`RoleReveal`), trình bày chi tiết bố cục/hiệu ứng lật 3D/quầng sáng lửa cho người dùng xem và **DỪNG LẠI CHỜ NGƯỜI DÙNG DUYỆT**.
-3. Tuyệt đối không tự ý sửa file `RoleReveal.jsx` hay đánh dấu `[x] T062` khi chưa hoàn thành Bước B1, B2 và B3!
+When the user says to resume **Task T066**:
+1. **Current State:** Step B1 (Z-Index Layering + 10-Asset Bespoke Matrix covering `tray_navigation_chart.png`, `dais_navigation_bridge.png`, `card_nav_{back,sailor,pirate,cult}.png`, `docket_emergency_sailor.png`, `peg_course_compass.png`, `btn_seal_logbook.png`, `btn_jump_overboard.png`) has already been presented in chat and is waiting at **Gate B1 🎯** for user approval or adjustment.
+2. **Game Logic Must Preserve All 5 Sub-Phases:**
+   - `NAVIGATION` / `NAVIGATION_CAPTAIN_DRAW` (`onStartNavigation`, `onCaptainSelectCard`)
+   - `NAVIGATION_LIEUTENANT_DRAW` (`onLieutenantSelectCard`)
+   - `NAVIGATION_NAVIGATOR_DECISION` (`onNavigatorSelectCard`, `onNavigatorJumpOverboard` + confirm modal)
+   - `EMERGENCY_NAVIGATOR_SELECTION` (`onAppointEmergencyNavigator` across eligible crew)
+   - `EXECUTE_ACTIONS` (`room.executedNavigationCard` reveal + 7 card action types: `DRUNK`, `CULT_UPRISING`, `ARMED`, `DISARMED`, `MERMAID`, `TELESCOPE`, `NONE`)
+3. **Also Remember in Step B5:** Update `Game.jsx` lines 541–556 to mount `<NavigationPhase ... />` directly inside the `1:1` Central Stage container (removing the legacy `overflow-y-auto p-2 sm:p-4 bg-[#0C0907]/90` wrapper, matching `CrewAppointment` and `MutinyBoard`).

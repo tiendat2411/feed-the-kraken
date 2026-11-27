@@ -1,22 +1,230 @@
 import React, { useState } from 'react';
-import woodBottomBarPng from '../../assets/ui/frames/wood_bottom_bar.png';
-import inputWoodSlotCleanPng from '../../assets/ui/frames/input_wood_slot_clean.png';
-import handleDrawerBrassPng from '../../assets/ui/sprites/handle_drawer_brass.png';
-import compassTableRoundPng from '../../assets/ui/frames/compass_table_round.png';
+import drawerEmptyShellPng from '../../assets/ui/frames/drawer_empty_shell.png';
+import drawerRadarBasePng from '../../assets/ui/frames/drawer_radar_base.png';
+import cardCrewDossierPng from '../../assets/ui/frames/card_crew_dossier.png';
 import badgeCaptainHatPng from '../../assets/ui/sprites/badge_captain_hat.png';
 import badgeLtMedalPng from '../../assets/ui/sprites/badge_lieutenant_medal.png';
 import badgeNavCompassPng from '../../assets/ui/sprites/badge_navigator_compass.png';
+import iconOffdutyWavesPng from '../../assets/ui/sprites/icon_offduty_waves.png';
+import iconSilenceTonguePng from '../../assets/ui/sprites/icon_silence_cut_tongue.png';
 import gemEmeraldOnlinePng from '../../assets/ui/sprites/gem_emerald_online.png';
 import gemRubyOfflinePng from '../../assets/ui/sprites/gem_ruby_offline.png';
-import CrewPlate from '../lobby/CrewPlate';
+import iconFlintlockPistolPng from '../../assets/ui/sprites/icon_flintlock_pistol.png';
+import iconKickSkullPng from '../../assets/ui/sprites/icon_kick_skull.png';
+import flogNotSailorPng from '../../assets/ui/sprites/flog_not_sailor.png';
+import flogNotPiratePng from '../../assets/ui/sprites/flog_not_pirate.png';
+import flogNotCultistPng from '../../assets/ui/sprites/flog_not_cultist.png';
 import { getAvatarSrc } from '../../constants/avatars';
 
 /**
- * CrewSeatingDrawer Component (Task T061 - In-Game Command Architecture)
- * - Persistent Bottom Bar: Becomes the sliding top header of the drawer itself.
- * - Kraken Brass Handle: Single central control to pull open (▲) and push close (▼).
- * - Tabs: SEATING RADAR (Tab A) & CREW ROSTER (Tab B) in authentic carved wood slot frames (input_wood_slot_clean.png).
- * - Captain Badge: Uses authentic weathered leather pirate captain hat (badge_captain_hat.png).
+ * CrewDossierCard Subcomponent (Tab B / Chamber 2)
+ * Rendered with exact geometric placement into the 5 mechanical recessed slots
+ * of card_crew_dossier.png (4:3 aspect ratio).
+ */
+const CrewDossierCard = ({
+  player,
+  isMe,
+  isHostPlayer,
+  isCaptain,
+  isLieutenant,
+  isNavigator,
+  isKnownCultLeader,
+  canKick,
+  onKick
+}) => {
+  const avatarSrc = getAvatarSrc(player.avatar);
+  const isOnline = player.connectionStatus !== 'OFFLINE';
+  const isEliminated = player.status === 'ELIMINATED';
+  const isOffDuty = player.status === 'OFF_DUTY';
+  const isSilenced = Boolean(player.speechRestricted);
+
+  // Flogging statement badge
+  const floggingStatement = player.floggingStatement;
+  let flogBadgeSrc = null;
+  let flogText = '';
+  if (floggingStatement) {
+    const faction = (floggingStatement.falseFaction || floggingStatement.factionType || floggingStatement.text || '').toUpperCase();
+    if (faction.includes('SAILOR')) {
+      flogBadgeSrc = flogNotSailorPng;
+      flogText = 'NOT A SAILOR';
+    } else if (faction.includes('PIRATE')) {
+      flogBadgeSrc = flogNotPiratePng;
+      flogText = 'NOT A PIRATE';
+    } else if (faction.includes('CULT')) {
+      flogBadgeSrc = flogNotCultistPng;
+      flogText = 'NOT A CULTIST';
+    }
+  }
+
+  return (
+    <div
+      className={`relative w-full aspect-[1200/896] select-none filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)] transition-all duration-200 transform hover:scale-[1.02] ${
+        isEliminated ? 'opacity-50 grayscale' : ''
+      }`}
+    >
+      {/* ── Background: Antique Mechanical Dossier Card ── */}
+      <img
+        src={cardCrewDossierPng}
+        alt="Crew Dossier Frame"
+        className="absolute inset-0 w-full h-full object-fill pointer-events-none z-0"
+        aria-hidden="true"
+      />
+
+      {/* ── 1. Avatar Porthole Socket (Top-Left: left 10%, top 13%, w 26%) ── */}
+      <div className="absolute left-[10.5%] top-[14%] w-[25%] aspect-square z-10 flex items-center justify-center pointer-events-none">
+        <div className="relative w-[82%] h-[82%] rounded-full overflow-hidden border border-black/80 shadow-inner bg-[#1A1510]">
+          <img
+            src={avatarSrc}
+            alt={player.nickname || player.name}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+
+      {/* ── 1b. Gem Socket (Directly below Avatar: left 18.5%, top 51%, w 9%) ── */}
+      <div className="absolute left-[18.5%] top-[51%] w-[9%] aspect-square z-20 flex items-center justify-center pointer-events-none">
+        <img
+          src={isOnline ? gemEmeraldOnlinePng : gemRubyOfflinePng}
+          alt={isOnline ? 'Online' : 'Offline'}
+          className="w-full h-full object-contain filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
+          title={isOnline ? 'Online' : 'Offline'}
+        />
+      </div>
+
+      {/* ── 2. Nameplate Ribbon (Top-Right: left 43%, top 17%, w 44%, h 17%) ── */}
+      <div className="absolute left-[43%] top-[17%] w-[44%] h-[17%] z-10 flex items-center justify-center px-2 text-center pointer-events-none">
+        <div className="flex items-center gap-1 max-w-full">
+          <span className="font-heading font-black text-[11px] sm:text-xs md:text-sm text-[#1A1208] tracking-wider truncate drop-shadow-sm">
+            {player.nickname || player.name}
+          </span>
+          {isMe && (
+            <span className="px-1 py-0.2 rounded bg-emerald-800/90 text-emerald-200 text-[8px] sm:text-[9px] font-heading font-black tracking-widest uppercase">
+              YOU
+            </span>
+          )}
+          {isHostPlayer && (
+            <span className="px-1 py-0.2 rounded bg-amber-800/90 text-amber-200 text-[8px] sm:text-[9px] font-heading font-black tracking-widest uppercase">
+              HOST
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* ── 3a. Officer Duty Slot (Mid-Right Left Tray: left 43.5%, top 44.5%, w 19%, h 14%) ── */}
+      <div className="absolute left-[43.5%] top-[44.5%] w-[19%] h-[14%] z-10 flex items-center justify-center pointer-events-none">
+        {isCaptain && (
+          <img
+            src={badgeCaptainHatPng}
+            alt="Captain"
+            className="h-[80%] object-contain filter drop-shadow-[0_0_6px_rgba(201,168,76,0.9)] animate-pulse"
+            title="Captain"
+          />
+        )}
+        {isLieutenant && (
+          <img
+            src={badgeLtMedalPng}
+            alt="Lieutenant"
+            className="h-[80%] object-contain filter drop-shadow-[0_0_6px_rgba(56,189,248,0.9)]"
+            title="Lieutenant"
+          />
+        )}
+        {isNavigator && (
+          <img
+            src={badgeNavCompassPng}
+            alt="Navigator"
+            className="h-[80%] object-contain filter drop-shadow-[0_0_6px_rgba(52,211,153,0.9)]"
+            title="Navigator"
+          />
+        )}
+        {isOffDuty && !isCaptain && !isLieutenant && !isNavigator && (
+          <img
+            src={iconOffdutyWavesPng}
+            alt="Off-Duty"
+            className="h-[70%] object-contain opacity-75"
+            title="Off-Duty"
+          />
+        )}
+        {isSilenced && (
+          <img
+            src={iconSilenceTonguePng}
+            alt="Silenced"
+            className="h-[75%] object-contain filter drop-shadow"
+            title="Tongue Cut / Silenced"
+          />
+        )}
+        {isKnownCultLeader && (
+          <div className="px-1 py-0.5 rounded bg-purple-900 border border-purple-400 text-purple-200 text-[8px] font-heading font-bold shadow">
+            CULT
+          </div>
+        )}
+      </div>
+
+      {/* ── 3b. Armory Guns Slot (Mid-Right Right Tray: left 67.5%, top 44.5%, w 19%, h 14%) ── */}
+      <div className="absolute left-[67.5%] top-[44.5%] w-[19%] h-[14%] z-10 flex items-center justify-center gap-1 pointer-events-none">
+        <img
+          src={iconFlintlockPistolPng}
+          alt="Guns"
+          className="h-[65%] object-contain filter drop-shadow"
+        />
+        <span className="font-display font-black text-xs sm:text-sm text-[#1A1208] drop-shadow-sm">
+          {player.gunCount ?? 3}
+        </span>
+      </div>
+
+      {/* ── 4. Flogging Record Docket (Bottom Frame: left 9%, top 66%, w 81%, h 25%) ── */}
+      <div className="absolute left-[9%] top-[66%] w-[81%] h-[25%] z-10 flex items-center justify-between px-3">
+        {/* Left: Flogging Statement or Clear Record */}
+        <div className="flex items-center gap-2">
+          {flogBadgeSrc ? (
+            <div className="flex items-center gap-1.5 animate-fadeIn">
+              <img
+                src={flogBadgeSrc}
+                alt={flogText}
+                className="h-6 sm:h-8 object-contain filter drop-shadow"
+              />
+              <span className="font-heading font-black text-[9px] sm:text-[11px] text-red-950 uppercase tracking-wider">
+                {flogText}
+              </span>
+            </div>
+          ) : (
+            <span className="font-heading italic text-[9px] sm:text-[10px] text-[#554228]/70 tracking-widest uppercase">
+              VOYAGE RECORD CLEAN
+            </span>
+          )}
+        </div>
+
+        {/* Right: Kick Action Button for Host */}
+        {canKick && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onKick();
+            }}
+            className="group relative p-1 rounded-md bg-red-950/80 hover:bg-red-900 border border-red-500/60 transition-transform active:scale-90 cursor-pointer shadow"
+            title={`Kick ${player.nickname || player.name} from room`}
+          >
+            <img
+              src={iconKickSkullPng}
+              alt="Kick Player"
+              className="w-4 h-4 sm:w-5 sm:h-5 object-contain group-hover:scale-110 transition-transform"
+            />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * CrewSeatingDrawer Component (Task T063 - Captain's Tabletop Environment & Under-Drawer)
+ * - Authentic 2-Compartment Wooden Drawer (drawer_empty_shell.png) at 1800x1024.
+ * - Non-sticky under-desk placement: Tucked directly beneath tabletop bottom edge with peeking front lip and authentic brass handle.
+ * - Smooth physical pull-out animation revealing:
+ *    * Chamber 1 (Left): Circular Seating Radar dial (drawer_radar_base.png).
+ *    * Chamber 2 (Right): Crew Dossier Cards grid (card_crew_dossier.png).
+ * - 100% English display language and Eldritch Parchment typography.
+ * - Zero Unicode emojis (100% custom graphic assets).
  */
 const CrewSeatingDrawer = ({
   room,
@@ -24,7 +232,6 @@ const CrewSeatingDrawer = ({
   onKickPlayer
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('RADAR'); // 'RADAR' | 'GRID'
 
   if (!room) return null;
 
@@ -32,280 +239,246 @@ const CrewSeatingDrawer = ({
   const myId = room.myId || currentUserId;
   const isHost = room.hostId === myId;
 
-  // Determine player indices for seating radar
+  // Circular seating order calculation
   const myIndex = players.findIndex(p => p.id === myId || p.sessionToken === currentUserId);
   const effectiveMyIndex = myIndex >= 0 ? myIndex : 0;
   const captainIndex = players.findIndex(p => p.id === room.captainId);
   const nextCaptainIndex = captainIndex >= 0 && players.length > 1 ? (captainIndex + 1) % players.length : -1;
 
   return (
-    <div
-      className={`fixed inset-x-0 bottom-0 z-40 transition-transform duration-300 ease-out select-none flex flex-col ${
-        isOpen ? 'translate-y-0' : 'translate-y-[calc(100%-3.75rem)] sm:translate-y-[calc(100%-4.25rem)]'
-      }`}
-    >
-      {/* ── 1. Sliding Header Bar (The Bottom Bar that moves up with the drawer) ── */}
-      <div className="relative w-full h-15 sm:h-17 flex items-center justify-center shadow-[0_-8px_30px_rgba(0,0,0,0.95)] z-20 cursor-pointer">
-        {/* Background Weathered Oak Beam with Verdigris Metal Corners */}
-        <img
-          src={woodBottomBarPng}
-          alt="Drawer Header Beam"
-          className="absolute inset-0 w-full h-full object-fill pointer-events-none z-0"
-          aria-hidden="true"
-        />
+    <section className="w-[70%] sm:w-[62%] md:w-[55%] max-w-[880px] mx-auto -mt-2 sm:-mt-3 mb-8 flex flex-col items-center select-none relative z-30">
+      {/* ── Outer Drawer Shell Container (70-80% of Tabletop Width) ── */}
+      <div
+        className={`relative w-full mx-auto overflow-hidden transition-all duration-700 ease-out filter drop-shadow-[0_25px_60px_rgba(0,0,0,0.98)] ${
+          isOpen
+            ? 'aspect-[1800/1024] max-h-[510px] min-h-[380px]'
+            : 'h-[52px] sm:h-[64px] md:h-[74px] cursor-pointer group hover:brightness-110'
+        }`}
+        onClick={!isOpen ? () => setIsOpen(true) : undefined}
+        title={!isOpen ? "Click to pull out Captain's Under-Drawer" : undefined}
+      >
+        {/* Full-sized Drawer Body anchored to bottom so only the front lip & handle peek out when collapsed */}
+        <div className="absolute inset-x-0 bottom-0 w-full aspect-[1800/1024] flex flex-col items-center justify-between">
+          {/* Authentic 2-Compartment Wooden Drawer Shell Asset */}
+          <img
+            src={drawerEmptyShellPng}
+            alt="Captain's Under-Drawer Shell"
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none z-0"
+            aria-hidden="true"
+          />
 
-        {/* Centered Controls Container (Keeps tabs away from the outer corner metal ornaments) */}
-        <div className="relative z-10 w-full max-w-3xl md:max-w-4xl lg:max-w-5xl flex items-center justify-between px-6 sm:px-10 md:px-14">
-          {/* Left: Tab A Button (Seating Radar) in Carved Wood Slot Frame */}
-          <div className="flex items-center">
-            <button
-              type="button"
-              id="btn-tab-seating-radar"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveTab('RADAR');
-                if (!isOpen) setIsOpen(true);
-              }}
-              className="relative h-[38px] sm:h-[44px] min-w-[130px] sm:min-w-[155px] md:min-w-[175px] aspect-[1058/374] flex items-center justify-center cursor-pointer transform hover:scale-105 active:scale-95 transition filter drop-shadow-[0_3px_8px_rgba(0,0,0,0.9)]"
-            >
-              <img
-                src={inputWoodSlotCleanPng}
-                alt="Seating Radar Slot Frame"
-                className={`absolute inset-0 w-full h-full object-fill pointer-events-none transition-all ${
-                  activeTab === 'RADAR' && isOpen
-                    ? 'filter brightness-125 drop-shadow-[0_0_10px_rgba(201,168,76,0.9)]'
-                    : 'opacity-80 hover:opacity-100'
-                }`}
-              />
-              <span
-                className={`relative z-10 font-heading font-black text-xs sm:text-sm tracking-widest uppercase whitespace-nowrap text-center px-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] ${
-                  activeTab === 'RADAR' && isOpen ? 'text-gold-bright' : 'text-parchment-dim hover:text-gold'
-                }`}
-              >
-                SEATING RADAR
+          {/* ── Hover Shimmer on Peeking Lip when Closed ── */}
+          {!isOpen && (
+            <div className="absolute inset-x-0 bottom-2 flex items-center justify-center pointer-events-none z-20">
+              <span className="font-display font-black text-[9px] sm:text-[11px] text-gold tracking-widest uppercase filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#120E0A]/90 px-3 py-0.5 rounded-full border border-gold/40">
+                ▲ CLICK TO PULL DRAWER OUT
               </span>
-            </button>
-          </div>
+            </div>
+          )}
 
-          {/* Center: Prominent Kraken Brass Handle (Opens / Closes the drawer) */}
-          <div className="flex flex-col items-center justify-center -translate-y-1 sm:-translate-y-2">
-            <button
-              type="button"
-              id="btn-toggle-crew-drawer"
-              onClick={() => setIsOpen(!isOpen)}
-              className="group flex flex-col items-center cursor-pointer transition-all duration-200 transform hover:scale-105 active:scale-95 focus:outline-none"
-              title={isOpen ? 'Click to pull down and close drawer' : 'Click to pull up Crew & Seating Radar'}
-            >
-              <img
-                src={handleDrawerBrassPng}
-                alt="Kraken Brass Handle"
-                className="w-20 sm:w-24 md:w-28 h-auto object-contain filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.9)] group-hover:drop-shadow-[0_0_15px_rgba(232,166,62,0.9)] transition-all"
-              />
-              <div className="flex items-center gap-1 px-3 py-0.5 rounded bg-[#100D09]/95 border border-gold/60 shadow-inner -mt-1">
-                <span className="font-display font-black text-[10px] sm:text-xs text-gold tracking-wider uppercase whitespace-nowrap">
-                  {isOpen ? '▼ CLOSE CREW RADAR' : '▲ CREW & SEATING RADAR'}
+          {/* ── Expanded Drawer Interior (Chambers 1 & 2) ── */}
+          <div
+            className={`relative z-10 w-full h-full flex flex-col justify-between transition-opacity duration-500 ${
+              isOpen ? 'opacity-100 pointer-events-auto delay-200' : 'opacity-0 pointer-events-none'
+            }`}
+          >
+            {/* Top Chamber Header Bar */}
+            <div className="relative z-20 w-[92%] mx-auto mt-3 sm:mt-5 flex items-center justify-between px-3 sm:px-6">
+              <div className="flex items-center gap-2">
+                <span className="font-display font-bold text-xs sm:text-sm text-gold tracking-widest uppercase">
+                  SEATING RADAR
+                </span>
+                <span className="hidden md:inline-block font-heading text-[11px] text-amber-400/70 italic tracking-wider">
+                  (Clockwise Turn Order)
                 </span>
               </div>
-            </button>
-          </div>
 
-          {/* Right: Tab B Button (Crew Roster) in Carved Wood Slot Frame */}
-          <div className="flex items-center">
-            <button
-              type="button"
-              id="btn-tab-crew-roster"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveTab('GRID');
-                if (!isOpen) setIsOpen(true);
-              }}
-              className="relative h-[38px] sm:h-[44px] min-w-[130px] sm:min-w-[155px] md:min-w-[175px] aspect-[1058/374] flex items-center justify-center cursor-pointer transform hover:scale-105 active:scale-95 transition filter drop-shadow-[0_3px_8px_rgba(0,0,0,0.9)]"
-            >
-              <img
-                src={inputWoodSlotCleanPng}
-                alt="Crew Roster Slot Frame"
-                className={`absolute inset-0 w-full h-full object-fill pointer-events-none transition-all ${
-                  activeTab === 'GRID' && isOpen
-                    ? 'filter brightness-125 drop-shadow-[0_0_10px_rgba(201,168,76,0.9)]'
-                    : 'opacity-80 hover:opacity-100'
-                }`}
-              />
-              <span
-                className={`relative z-10 font-heading font-black text-xs sm:text-sm tracking-widest uppercase whitespace-nowrap text-center px-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] ${
-                  activeTab === 'GRID' && isOpen ? 'text-gold-bright' : 'text-parchment-dim hover:text-gold'
-                }`}
-              >
-                CREW ROSTER ({players.length}/11)
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 2. Expanded Drawer Content Container (Slides up underneath the header bar) ── */}
-      <div className="relative z-10 w-full bg-[#120E0A]/95 backdrop-blur-xl border-t border-gold/40 shadow-[0_-15px_50px_rgba(0,0,0,0.95)] max-h-[75vh] overflow-y-auto p-4 sm:p-6">
-        {activeTab === 'RADAR' ? (
-          /* ── TAB A: CIRCULAR SEATING RADAR ── */
-          <div className="relative w-full max-w-2xl mx-auto aspect-square flex items-center justify-center my-2">
-            {/* Background Pirate Round Compass Table */}
-            <div className="relative w-[52%] aspect-square flex items-center justify-center filter drop-shadow-[0_10px_25px_rgba(0,0,0,0.9)]">
-              <img
-                src={compassTableRoundPng}
-                alt="Pirate Round Table"
-                className="w-full h-full object-contain pointer-events-none"
-              />
-              {/* Clockwise Direction Indicator */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                <span className="text-xl sm:text-2xl text-gold animate-spin-slow">↻</span>
-                <span className="font-heading text-[10px] sm:text-xs text-gold/80 uppercase tracking-widest font-bold">
-                  CLOCKWISE TURN
+              <div className="flex items-center gap-2">
+                <span className="font-display font-bold text-xs sm:text-sm text-gold tracking-widest uppercase">
+                  CREW DOSSIERS
+                </span>
+                <span className="font-heading text-[11px] text-amber-400/70 italic tracking-wider">
+                  ({players.length} Registered)
                 </span>
               </div>
             </div>
 
-            {/* Player Seats Positioned in a Circle Around Table */}
-            {players.map((p, idx) => {
-              const N = players.length;
-              // Pin 'ME' at bottom (angle = PI / 2, i.e. 90 deg / 6 o'clock)
-              const angle = (2 * Math.PI / N) * (idx - effectiveMyIndex) + (Math.PI / 2);
-              const radiusPercent = 38; // Distance from center
-              const x = 50 + radiusPercent * Math.cos(angle);
-              const y = 50 + radiusPercent * Math.sin(angle);
+            {/* Dual Chambers Body */}
+            <div className="relative z-10 w-[94%] h-[78%] mx-auto flex items-stretch">
+              {/* ── CHAMBER 1 (LEFT): SEATING RADAR ── */}
+              <div className="w-1/2 h-full flex items-center justify-center p-2 sm:p-4">
+                <div className="relative w-[85%] max-w-[440px] max-h-full aspect-square flex items-center justify-center translate-x-[5%]">
+                  {/* Antique Astrolabe Radar Dial Asset */}
+                  <img
+                    src={drawerRadarBasePng}
+                    alt="Seating Radar Compass Dial"
+                    className="absolute inset-0 w-full h-full object-contain pointer-events-none z-0 filter drop-shadow-[0_6px_16px_rgba(0,0,0,0.9)]"
+                    aria-hidden="true"
+                  />
 
-              const isMe = p.id === myId || p.sessionToken === currentUserId;
-              const isCaptain = p.id === room.captainId;
-              const isNextCaptainIfDrunk = idx === nextCaptainIndex;
-              const isLt = p.id === (room.lieutenantId || room.nominatedLieutenantId);
-              const isNav = p.id === (room.navigatorId || room.nominatedNavigatorId);
-              const isOnline = p.connectionStatus !== 'OFFLINE';
-              const avatarSrc = getAvatarSrc(p.avatar);
+                  {/* 5-11 Dynamic Player Seats Clockwise Around the Center */}
+                  {players.map((p, idx) => {
+                    const N = players.length;
+                    const angle = (2 * Math.PI / N) * (idx - effectiveMyIndex) + (Math.PI / 2);
+                    const radiusPercent = 30.0;
+                    const centerX = 50.0;
+                    const centerY = 50.0;
+                    const x = centerX + radiusPercent * Math.cos(angle);
+                    const y = centerY + radiusPercent * Math.sin(angle);
 
-              return (
-                <div
-                  key={p.id}
-                  className="absolute transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-20 group"
-                  style={{ left: `${x}%`, top: `${y}%` }}
-                >
-                  {/* Captain Pirate Hat Overlay */}
-                  {isCaptain && (
-                    <img
-                      src={badgeCaptainHatPng}
-                      alt="Captain Hat"
-                      className="w-10 h-6 sm:w-11 sm:h-7 object-contain -mb-1.5 filter drop-shadow-[0_0_10px_rgba(232,166,62,0.95)] animate-bounce z-30"
-                      title="Captain"
-                    />
-                  )}
+                    const isMe = p.id === myId || p.sessionToken === currentUserId;
+                    const isCaptain = p.id === room.captainId;
+                    const isNextCaptainIfDrunk = idx === nextCaptainIndex;
+                    const isLt = p.id === (room.lieutenantId || room.nominatedLieutenantId);
+                    const isNav = p.id === (room.navigatorId || room.nominatedNavigatorId);
+                    const isOnline = p.connectionStatus !== 'OFFLINE';
+                    const avatarSrc = getAvatarSrc(p.avatar);
 
-                  {/* Next Captain if Drunk Tag */}
-                  {isNextCaptainIfDrunk && !isCaptain && (
-                    <div className="mb-0.5 px-2 py-0.5 rounded bg-amber-500/25 border border-gold text-gold text-[9px] sm:text-[10px] font-heading font-black whitespace-nowrap animate-pulse shadow-md">
-                      NEXT CAPTAIN (IF DRUNK 🍺)
-                    </div>
-                  )}
+                    return (
+                      <div
+                        key={p.id}
+                        className="absolute transform -translate-x-1/2 -translate-y-1/2 z-20 group pointer-events-auto flex items-center justify-center"
+                        style={{ left: `${x}%`, top: `${y}%` }}
+                      >
+                        {/* Floating Captain Hat Sprite — positioned absolutely above */}
+                        {isCaptain && (
+                          <div className="absolute -top-3.5 sm:-top-5 inset-x-0 flex justify-center pointer-events-none z-30">
+                            <img
+                              src={badgeCaptainHatPng}
+                              alt="Captain"
+                              className="w-6 h-4 sm:w-7 sm:h-4.5 object-contain filter drop-shadow-[0_0_8px_rgba(232,166,62,0.95)] animate-bounce"
+                              title="Captain"
+                            />
+                          </div>
+                        )}
 
-                  {/* Secret Cult Leader Tag (Visible only to Cultists) */}
-                  {room?.knownCultLeader?.id === p.id && !isMe && (
-                    <div
-                      className="mb-0.5 px-2 py-0.5 rounded-full bg-purple-950/90 border border-purple-400 text-purple-200 text-[8px] sm:text-[9px] font-heading font-black flex items-center gap-0.5 shadow-[0_0_10px_rgba(168,85,247,0.9)] animate-pulse whitespace-nowrap"
-                      title="Your Secret Cult Leader (Visible only to you)"
-                    >
-                      <span>👁️</span>
-                      <span>CULT LEADER</span>
-                    </div>
-                  )}
+                        {/* Next Captain if Drunk Tag — positioned absolutely above */}
+                        {isNextCaptainIfDrunk && !isCaptain && (
+                          <div className="absolute -top-3 sm:-top-4 inset-x-0 flex justify-center pointer-events-none z-30">
+                            <div className="px-1 py-0.2 rounded bg-amber-500/40 border border-gold text-gold text-[7px] sm:text-[8px] font-heading font-black whitespace-nowrap animate-pulse shadow">
+                              NEXT
+                            </div>
+                          </div>
+                        )}
 
-                  {/* Seat Avatar Porthole (+30% Size Increase) */}
-                  <div
-                    className={`relative w-[62px] h-[62px] sm:w-[74px] sm:h-[74px] md:w-[78px] md:h-[78px] rounded-full p-1 bg-[#1A1510] border-2 transition-all duration-200 transform group-hover:scale-110 filter drop-shadow-[0_6px_12px_rgba(0,0,0,0.9)] ${
-                      isMe
-                        ? 'border-emerald-400 shadow-[0_0_16px_rgba(16,185,129,0.8)]'
-                        : isCaptain
-                        ? 'border-gold shadow-[0_0_14px_rgba(201,168,76,0.7)]'
-                        : isNextCaptainIfDrunk
-                        ? 'border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.6)]'
-                        : 'border-hull-light hover:border-gold/60'
-                    }`}
-                  >
-                    <img
-                      src={avatarSrc}
-                      alt={p.nickname || p.name}
-                      className="w-full h-full object-cover rounded-full pointer-events-none"
-                    />
+                        {/* Seat Avatar Porthole: In-flow circular element that acts as the geometric anchor */}
+                        <div
+                          className={`relative w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full p-0.5 bg-[#1A1510] border-2 transition-all duration-200 transform group-hover:scale-110 filter drop-shadow-[0_3px_8px_rgba(0,0,0,0.9)] ${
+                            isMe
+                              ? 'border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.85)]'
+                              : isCaptain
+                              ? 'border-gold shadow-[0_0_10px_rgba(201,168,76,0.8)]'
+                              : isNextCaptainIfDrunk
+                              ? 'border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.7)]'
+                              : 'border-gold/40 hover:border-gold'
+                          }`}
+                        >
+                          <img
+                            src={avatarSrc}
+                            alt={p.nickname || p.name}
+                            className="w-full h-full object-cover rounded-full pointer-events-none"
+                          />
 
-                    {/* Connection Gem on Avatar Edge */}
-                    <img
-                      src={isOnline ? gemEmeraldOnlinePng : gemRubyOfflinePng}
-                      alt={isOnline ? 'Online' : 'Offline'}
-                      className="absolute -bottom-0.5 -right-0.5 w-5 h-5 object-contain filter drop-shadow"
-                    />
+                          {/* Connection Status Gem */}
+                          <img
+                            src={isOnline ? gemEmeraldOnlinePng : gemRubyOfflinePng}
+                            alt={isOnline ? 'Online' : 'Offline'}
+                            className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 object-contain filter drop-shadow"
+                            title={isOnline ? 'Online' : 'Offline'}
+                          />
 
-                    {/* Officer Badges Floating at Top-Right */}
-                    {isLt && (
-                      <img
-                        src={badgeLtMedalPng}
-                        alt="Lieutenant"
-                        className="absolute -top-1.5 -right-2 w-6 h-6 object-contain filter drop-shadow-[0_0_8px_rgba(56,189,248,0.9)]"
-                        title="Lieutenant"
-                      />
-                    )}
-                    {isNav && (
-                      <img
-                        src={badgeNavCompassPng}
-                        alt="Navigator"
-                        className="absolute -top-1.5 -right-2 w-6 h-6 object-contain filter drop-shadow-[0_0_8px_rgba(52,211,153,0.9)]"
-                        title="Navigator"
-                      />
-                    )}
-                  </div>
+                          {/* Lieutenant / Navigator Badges */}
+                          {isLt && (
+                            <img
+                              src={badgeLtMedalPng}
+                              alt="Lieutenant"
+                              className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain filter drop-shadow"
+                              title="Lieutenant"
+                            />
+                          )}
+                          {isNav && (
+                            <img
+                              src={badgeNavCompassPng}
+                              alt="Navigator"
+                              className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain filter drop-shadow"
+                              title="Navigator"
+                            />
+                          )}
+                        </div>
 
-                  {/* Player Label & Guns */}
-                  <div className="text-center mt-1 flex flex-col items-center">
-                    <span
-                      className={`font-heading font-black text-xs sm:text-sm tracking-wide max-w-[90px] sm:max-w-[120px] truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] ${
-                        isMe ? 'text-emerald-300' : 'text-parchment-bright'
-                      }`}
-                    >
-                      {p.nickname || p.name} {isMe && '(YOU)'}
-                    </span>
-                    <span className="font-heading font-bold text-[11px] sm:text-xs text-gold-dim flex items-center gap-1 drop-shadow">
-                      <span>🔫</span>
-                      <span>{p.gunCount ?? 3}</span>
-                    </span>
-                  </div>
+                        {/* Seat Nickname & Pistols — positioned absolutely below */}
+                        <div className="absolute top-full mt-0.5 inset-x-0 -mx-6 flex flex-col items-center pointer-events-none text-center whitespace-nowrap z-20">
+                          <span
+                            className={`font-heading font-black text-[9px] sm:text-[10px] tracking-tight truncate max-w-[65px] sm:max-w-[80px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] ${
+                              isMe ? 'text-emerald-300' : 'text-parchment-bright'
+                            }`}
+                          >
+                            {p.nickname || p.name}
+                          </span>
+                          <span className="font-heading font-bold text-[8px] sm:text-[9px] text-gold-dim flex items-center gap-0.5 drop-shadow">
+                            <img
+                              src={iconFlintlockPistolPng}
+                              alt="Guns"
+                              className="w-2.5 h-2.5 object-contain"
+                            />
+                            <span>{p.gunCount ?? 3}</span>
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          /* ── TAB B: CREW ROSTER GRID (2 Columns with Rich Status Badges) ── */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 max-w-5xl mx-auto p-1 sm:p-2">
-            {players.map((player) => {
-              const isMe = player.id === myId || player.sessionToken === currentUserId;
-              const isHostPlayer = player.id === room.hostId;
-              const isCap = player.id === room.captainId;
-              const isLt = player.id === (room.lieutenantId || room.nominatedLieutenantId);
-              const isNav = player.id === (room.navigatorId || room.nominatedNavigatorId);
+              </div>
 
-              return (
-                <CrewPlate
-                  key={player.id}
-                  player={player}
-                  isMe={isMe}
-                  isHostPlayer={isHostPlayer}
-                  isCaptain={isCap}
-                  isLieutenant={isLt}
-                  isNavigator={isNav}
-                  isKnownCultLeader={room?.knownCultLeader?.id === player.id && !isMe}
-                  canKick={isHost && !isMe}
-                  onKick={() => onKickPlayer(player.id)}
-                  showGameStatus={true}
-                />
-              );
-            })}
+              {/* ── CHAMBER 2 (RIGHT): CREW DOSSIER ROSTER ── */}
+              <div className="w-1/2 h-full flex flex-col p-2 sm:p-3 overflow-y-auto">
+                <div className="flex flex-col items-center gap-2.5 w-full pr-1">
+                  {players.map((player) => {
+                    const isMe = player.id === myId || player.sessionToken === currentUserId;
+                    const isHostPlayer = player.id === room.hostId;
+                    const isCap = player.id === room.captainId;
+                    const isLt = player.id === (room.lieutenantId || room.nominatedLieutenantId);
+                    const isNav = player.id === (room.navigatorId || room.nominatedNavigatorId);
+
+                    return (
+                      <div key={player.id} className="w-[82%] max-w-[340px]">
+                        <CrewDossierCard
+                          player={player}
+                          isMe={isMe}
+                          isHostPlayer={isHostPlayer}
+                          isCaptain={isCap}
+                          isLieutenant={isLt}
+                          isNavigator={isNav}
+                          isKnownCultLeader={room?.knownCultLeader?.id === player.id && !isMe}
+                          canKick={isHost && !isMe}
+                          onKick={() => onKickPlayer(player.id)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* ── Push Drawer Back In Action (Mounted just above the brass handle) ── */}
+            <div className="relative z-20 mt-auto mb-3 sm:mb-4 flex items-center justify-center">
+              <button
+                type="button"
+                id="btn-close-drawer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsOpen(false);
+                }}
+                className="px-4 py-1 rounded-full bg-[#120E0A]/95 hover:bg-[#1E1711] border border-gold/60 text-gold hover:text-parchment-bright font-display text-xs tracking-widest uppercase transition-all shadow-[0_4px_12px_rgba(0,0,0,0.9)] flex items-center gap-1.5 cursor-pointer"
+                title="Push drawer back into under-desk cavity"
+              >
+                <span>▲</span> PUSH DRAWER BACK IN
+              </button>
+            </div>
           </div>
-        )}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

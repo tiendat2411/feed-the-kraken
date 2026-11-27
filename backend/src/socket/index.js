@@ -1,4 +1,5 @@
 import { Server } from 'socket.io';
+import { getCorsOrigin } from '../config/cors.js';
 import { RoomManager } from '../services/RoomManager.js';
 import { MutinyService } from '../services/MutinyService.js';
 import { NavigationService } from '../services/NavigationService.js';
@@ -53,7 +54,7 @@ export function broadcastRoomState(io, room) {
 export function setupSocket(server) {
   const io = new Server(server, {
     cors: {
-      origin: '*', // For development. Adjust to specific domain in production.
+      origin: getCorsOrigin(),
       methods: ['GET', 'POST']
     }
   });
@@ -110,7 +111,7 @@ export function setupSocket(server) {
         await RoomManager.joinRoom(roomId, socket.sessionToken, playerName, socket.id);
         const roomInstance = RoomManager.getRoomInstance(roomId);
         socket.join(roomId);
-        
+
         // Broadcast the sanitized state to everyone in the room
         if (roomInstance) {
           broadcastRoomState(io, roomInstance);
@@ -182,7 +183,7 @@ export function setupSocket(server) {
     socket.on('start_game', async (callback) => {
       try {
         const { room } = await RoomManager.startGame(socket.sessionToken);
-        
+
         // 1. Broadcast trạng thái phòng mới (Sanitized - chỉ Pirate thấy knownPirates)
         broadcastRoomState(io, room);
 

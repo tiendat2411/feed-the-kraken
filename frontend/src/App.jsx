@@ -4,6 +4,8 @@ import { SocketProvider } from './contexts/SocketContext';
 import Home from './pages/Home';
 import Game from './pages/Game';
 import TestRoleReveal from './pages/TestRoleReveal';
+import TestCrewAppointment from './pages/TestCrewAppointment';
+import TestMutinyBoard from './pages/TestMutinyBoard';
 
 function App() {
   return (
@@ -14,6 +16,12 @@ function App() {
           <Route path="/game/:roomId" element={<Game />} />
           <Route path="/test/role-reveal" element={<TestRoleReveal />} />
           <Route path="/test/role-reveal/:factionParam" element={<TestRoleReveal />} />
+          <Route path="/test/crew-appointment" element={<TestCrewAppointment />} />
+          <Route path="/test-crew-appointment" element={<TestCrewAppointment />} />
+          <Route path="/test/mutiny-board" element={<TestMutinyBoard />} />
+          <Route path="/test-mutiny" element={<TestMutinyBoard />} />
+          <Route path="/test/mutiny" element={<TestMutinyBoard />} />
+          <Route path="/test-mutiny-board" element={<TestMutinyBoard />} />
         </Routes>
       </Router>
     </SocketProvider>

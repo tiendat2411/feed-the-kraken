@@ -19,8 +19,16 @@ export const SocketProvider = ({ children }) => {
     }
 
     // Connect to Backend Socket.IO Server
-    const newSocket = io(import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001', {
+    const backendUrl = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001')
+      .trim()
+      .replace(/\/+$/, '');
+
+    const newSocket = io(backendUrl, {
       auth: { token },
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
     });
 
     setSocket(newSocket);

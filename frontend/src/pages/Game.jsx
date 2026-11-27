@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useSocket } from '../contexts/SocketContext';
 import Lobby from './Lobby';
 import RoleReveal from '../components/RoleReveal';
+import CrewAppointment from '../components/CrewAppointment';
 import MutinyBoard from '../components/MutinyBoard';
 import NavigationPhase from '../components/NavigationPhase';
 import MapBoardUI from '../components/MapBoardUI';
@@ -11,15 +12,22 @@ import GameHeader from '../components/GameHeader';
 import CrewSeatingDrawer from '../components/game/CrewSeatingDrawer';
 import EventModalOverlay from '../components/game/EventModalOverlay';
 import DustParticles from '../components/ui/DustParticles';
-import lobbyCabinBg from '../assets/ui/backgrounds/lobby_cabin_bg.jpg';
+import cabinRoomBg from '../assets/ui/backgrounds/cabin_room_bg.jpg';
+import tabletopCaptainDeskPng from '../assets/ui/backgrounds/tabletop_captain_desk.png';
+import scrollActionDeskTriggerPng from '../assets/ui/sprites/scroll_action_desk_trigger.png';
+import krakenEyesGlowPng from '../assets/ui/sprites/kraken_eyes_glow.png';
+import emblemCultLeaderPng from '../assets/ui/sprites/emblem_cult_leader.png';
 import { getAvatarSrc } from '../constants/avatars';
+import badgeCaptainHatPng from '../assets/ui/sprites/badge_captain_hat.png';
+import iconFlintlockPistolPng from '../assets/ui/sprites/icon_flintlock_pistol.png';
+import badgeNavigatorCompassPng from '../assets/ui/sprites/badge_navigator_compass.png';
 
 /**
- * Game Master Page Component (Task T061 - In-Game Command Layout Architecture)
+ * Game Master Page Component (Feature 007 - In-Game Command Layout Architecture)
  * - 100% English display language & Eldritch Parchment aesthetic.
- * - Persistent Dual-Pane Layout:
- *   - Left 60%: Persistent Sea Chart (MapBoardUI).
- *   - Right 40%: Dynamic Action Desk (Navigation / Mutiny / Execution).
+ * - Persistent Full Sea Chart (~100% width MapBoardUI).
+ * - Floating Action Trigger Latch (compact brass tab fixed at right edge).
+ * - Full-Width Sliding Action Desk (opens to full canvas for Phase operations).
  * - Minimizable Center Event Modal Overlay.
  * - Collapsible Bottom Crew Dock & Circular Seating Radar Drawer.
  */
@@ -36,8 +44,42 @@ const Game = () => {
   const [privateCards, setPrivateCards] = useState([]);
   const [conversionNotification, setConversionNotification] = useState(null);
 
-  // Mobile View Toggle: 'CHART' | 'ACTION'
-  const [mobileTab, setMobileTab] = useState('CHART');
+  // Full-Width Action Desk Drawer State
+  const [isActionDeskOpen, setIsActionDeskOpen] = useState(false);
+  const prevPhaseRef = useRef(room?.gamePhase);
+
+  // Auto-slide open Action Desk when entering an interactive phase
+  useEffect(() => {
+    if (room?.gamePhase && room.gamePhase !== prevPhaseRef.current) {
+      prevPhaseRef.current = room.gamePhase;
+      const interactivePhases = [
+        'DAY_1_CREW_SELECTION',
+        'APPOINT_TEAM',
+        'LOYALTY_CHECK',
+        'MUTINY_VOTE',
+        'MUTINY_REVEALED',
+        'MUTINY_TIE_BREAKER',
+        'NAVIGATION',
+        'CAPTAIN_DRAW',
+        'LIEUTENANT_PASS',
+        'NAVIGATOR_CHOOSE'
+      ];
+      if (interactivePhases.includes(room.gamePhase)) {
+        setIsActionDeskOpen(true);
+      }
+    }
+  }, [room?.gamePhase]);
+
+  const getActionDeskSprite = () => {
+    const phase = room?.gamePhase || '';
+    if (phase.includes('APPOINT') || phase.includes('CREW_SELECTION')) {
+      return badgeCaptainHatPng;
+    }
+    if (phase.includes('MUTINY') || phase === 'LOYALTY_CHECK') {
+      return iconFlintlockPistolPng;
+    }
+    return badgeNavigatorCompassPng;
+  };
 
   const fetchRoomState = () => {
     if (!socket || !roomId) return;
@@ -380,6 +422,11 @@ const Game = () => {
 
   // ── 3. Active Playing Phases: Dual-Pane Command Layout (60% Map + 40% Action Desk) ──
 
+  const isAppointmentPhase = [
+    'DAY_1_CREW_SELECTION',
+    'APPOINT_TEAM'
+  ].includes(room.gamePhase);
+
   const isNavigationPhase = [
     'NAVIGATION',
     'NAVIGATION_CAPTAIN_DRAW',
@@ -402,15 +449,15 @@ const Game = () => {
 
   return (
     <div
-      className="relative min-h-screen w-full flex flex-col select-none bg-[#0A0A08] bg-cover bg-center overflow-x-hidden"
+      className="relative min-h-screen w-full flex flex-col select-none bg-[#07090C] bg-cover bg-top bg-no-repeat overflow-x-hidden"
       style={{
-        backgroundImage: `url(${lobbyCabinBg})`,
+        backgroundImage: `url(${cabinRoomBg})`,
       }}
     >
-      {/* ── Atmospheric Overlays ── */}
-      <DustParticles count={12} />
+      {/* ── Atmospheric Particle Overlays ── */}
+      <DustParticles count={14} />
 
-      {/* ── Fixed Top HUD Header ── */}
+      {/* ── Fixed Top HUD Header (Z-50) ── */}
       <GameHeader
         room={room}
         currentUserId={effectiveUserId}
@@ -418,45 +465,55 @@ const Game = () => {
         onDissolveRoom={handleDissolveRoom}
       />
 
-      {/* ── Mobile Quick Tab Switch (< 1024px) ── */}
-      <div className="flex lg:hidden items-center justify-center gap-3 px-4 pt-2 z-20">
-        <button
-          type="button"
-          onClick={() => setMobileTab('CHART')}
-          className={`font-display text-xs sm:text-sm px-4 py-1.5 rounded transition ${
-            mobileTab === 'CHART'
-              ? 'bg-gold text-[#140F0A] font-black shadow-lg'
-              : 'bg-black/60 text-parchment-dim border border-gold/30'
-          }`}
-        >
-          🗺️ SEA CHART
-        </button>
+      {/* ── Main Command Deck Canvas: Captain's Tabletop & Under-Drawer ── */}
+      <main className="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-2 sm:px-4 pt-28 sm:pt-36 md:pt-[16vw] lg:pt-[19vw] xl:pt-[21vw] pb-12 flex flex-col items-center">
+        
+        {/* ── Zone 2: Independent Captain's Tabletop Container (90° Orthographic Flat Lay, ~70% Scale) ── */}
+        <div className="relative w-[92%] sm:w-[82%] md:w-[72%] max-w-[1160px] aspect-[1920/1069] flex items-center justify-center filter drop-shadow-[0_25px_60px_rgba(0,0,0,0.98)] select-none">
+          {/* Tabletop Surface Asset (with Flintlock Pistol, Dagger, Rum Mug, Gold Coins, Fine Brass Rim) */}
+          <img
+            src={tabletopCaptainDeskPng}
+            alt="Captain's Tabletop Desk"
+            className="absolute inset-0 w-full h-full object-fill pointer-events-none z-0 select-none"
+            aria-hidden="true"
+          />
 
-        <button
-          type="button"
-          onClick={() => setMobileTab('ACTION')}
-          className={`relative font-display text-xs sm:text-sm px-4 py-1.5 rounded transition ${
-            mobileTab === 'ACTION'
-              ? 'bg-gold text-[#140F0A] font-black shadow-lg'
-              : 'bg-black/60 text-parchment-dim border border-gold/30'
-          }`}
-        >
-          ⚔️ ACTION DESK
-          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
-          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500" />
-        </button>
-      </div>
+          {/* ── Zone 3: Action Desk Trigger Scroll (Mounted on Lower-Right Flank, below Rum Mug) ── */}
+          <div className="absolute right-[3.6%] top-[44%] z-30 pointer-events-auto select-none">
+            <button
+              type="button"
+              id="btn-trigger-action-desk"
+              onClick={() => setIsActionDeskOpen(!isActionDeskOpen)}
+              className="group relative flex flex-col items-center cursor-pointer transition-transform duration-300 transform hover:scale-105 active:scale-95 focus:outline-none"
+              title={isActionDeskOpen ? "Return to Sea Chart" : "Open Action Desk"}
+            >
+              {/* Clean Rolled Parchment Scroll with Red Wax Skull & Anchor Seal */}
+              <div className="relative w-9 sm:w-11 md:w-13 aspect-[284/850] flex flex-col items-center justify-center filter drop-shadow-[0_8px_20px_rgba(0,0,0,0.95)] hover:drop-shadow-[0_0_20px_rgba(232,166,62,0.9)] opacity-100 transition-all">
+                <img
+                  src={scrollActionDeskTriggerPng}
+                  alt="Action Desk Scroll Trigger"
+                  className="w-full h-full object-contain pointer-events-none"
+                />
+              </div>
+            </button>
+          </div>
 
-      {/* ── Main Command Playing Stage (Dual-Pane Grid) ── */}
-      <main className="relative z-20 flex-1 w-full max-w-7xl mx-auto p-2 sm:p-4 pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-          {/* ── LEFT PANE (60% Desktop / 7 Cols): Persistent Sea Chart ── */}
-          <section
-            className={`lg:col-span-7 flex flex-col ${
-              mobileTab === 'CHART' ? 'block' : 'hidden lg:flex'
-            }`}
+          {/* ── Zone 2: Central Stage (In-Desk Brass Frame Interior: Exactly bounded by engraved brass rim) ── */}
+          <div
+            className="absolute z-10 overflow-visible"
+            style={{
+              left: '11.82%',
+              right: '11.82%',
+              top: '18.15%',
+              bottom: '16.37%'
+            }}
           >
-            <div className="w-full">
+            {/* 1. Default State: Persistent Full Sea Chart (MapBoardUI) */}
+            <div
+              className={`w-full h-full overflow-y-auto transition-opacity duration-300 ${
+                isActionDeskOpen ? 'hidden' : 'block animate-fadeIn'
+              }`}
+            >
               <MapBoardUI
                 room={room}
                 currentUserId={effectiveUserId}
@@ -474,31 +531,39 @@ const Game = () => {
                 onAdvanceNextRound={handleAdvanceNextRound}
               />
             </div>
-          </section>
 
-          {/* ── RIGHT PANE (40% Desktop / 5 Cols): Dynamic Action Desk ── */}
-          <section
-            className={`lg:col-span-5 flex flex-col ${
-              mobileTab === 'ACTION' ? 'block' : 'hidden lg:flex'
-            }`}
-          >
-            <div className="w-full">
+            {/* 2. Action State: In-Place Sliding Action Desk (Mutiny / Navigation / Appointment) */}
+            <div
+              className={`w-full h-full transition-all duration-300 ${
+                isActionDeskOpen ? 'block animate-fadeIn' : 'hidden'
+              }`}
+            >
               {isNavigationPhase ? (
                 /* Phase: Navigation & Card Steer */
-                <NavigationPhase
+                <div className="w-full h-full overflow-y-auto p-2 sm:p-4 bg-[#0C0907]/90">
+                  <NavigationPhase
+                    room={room}
+                    currentUserId={effectiveUserId}
+                    myRole={myRole || room.myRole}
+                    privateCards={privateCards}
+                    onStartNavigation={handleStartNavigation}
+                    onCaptainSelectCard={handleCaptainSelectCard}
+                    onLieutenantSelectCard={handleLieutenantSelectCard}
+                    onNavigatorSelectCard={handleNavigatorSelectCard}
+                    onNavigatorJumpOverboard={handleNavigatorJumpOverboard}
+                    onAppointEmergencyNavigator={handleAppointEmergencyNavigator}
+                  />
+                </div>
+              ) : isAppointmentPhase ? (
+                /* Phase: Crew Appointment (Task T064) - 1:1 In-Frame Tray */
+                <CrewAppointment
                   room={room}
                   currentUserId={effectiveUserId}
                   myRole={myRole || room.myRole}
-                  privateCards={privateCards}
-                  onStartNavigation={handleStartNavigation}
-                  onCaptainSelectCard={handleCaptainSelectCard}
-                  onLieutenantSelectCard={handleLieutenantSelectCard}
-                  onNavigatorSelectCard={handleNavigatorSelectCard}
-                  onNavigatorJumpOverboard={handleNavigatorJumpOverboard}
-                  onAppointEmergencyNavigator={handleAppointEmergencyNavigator}
+                  onAppointTeam={handleAppointTeam}
                 />
               ) : (
-                /* Default / Day Phase: Mutiny & Appointment */
+                /* Phase: Mutiny & Voting (Task T065) - 1:1 In-Frame Tray */
                 <MutinyBoard 
                   room={room}
                   currentUserId={effectiveUserId}
@@ -511,8 +576,15 @@ const Game = () => {
                 />
               )}
             </div>
-          </section>
+          </div>
         </div>
+
+        {/* ── Zone 5: Non-Sticky Captain's Under-Drawer (Below Desk Flat Bottom Edge) ── */}
+        <CrewSeatingDrawer
+          room={room}
+          currentUserId={effectiveUserId}
+          onKickPlayer={handleKickPlayer}
+        />
       </main>
 
       {/* ── Secret Cult Conversion Modal for Converted Victim (AC-3 UC-015) ── */}
@@ -521,7 +593,13 @@ const Game = () => {
           <div className="w-full max-w-lg p-6 sm:p-8 rounded-3xl bg-[#120A16] border-2 border-purple-500 shadow-[0_0_80px_rgba(168,85,247,0.6)] text-center space-y-5 text-parchment-bright">
             {/* Header */}
             <div className="flex flex-col items-center gap-2">
-              <div className="text-5xl animate-bounce">👁️ 🐙 👁️</div>
+              <div className="w-20 h-20 flex items-center justify-center filter drop-shadow-[0_0_25px_rgba(168,85,247,0.9)] animate-pulse">
+                <img
+                  src={krakenEyesGlowPng}
+                  alt="Kraken Eyes"
+                  className="w-full h-full object-contain"
+                />
+              </div>
               <h2 className="text-2xl sm:text-3xl font-display font-black text-purple-300 tracking-wider">
                 YOU HAVE BEEN CONVERTED!
               </h2>
@@ -542,7 +620,11 @@ const Game = () => {
                   alt={conversionNotification.cult_leader_name}
                   className="w-full h-full object-cover rounded-full pointer-events-none"
                 />
-                <span className="absolute -top-1 -right-1 text-lg">👑</span>
+                <img
+                  src={emblemCultLeaderPng}
+                  alt="Cult Leader Badge"
+                  className="absolute -top-2 -right-2 w-7 h-7 object-contain filter drop-shadow-[0_0_8px_rgba(168,85,247,0.9)]"
+                />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-heading text-[11px] text-purple-300 uppercase tracking-widest font-black">
@@ -567,13 +649,6 @@ const Game = () => {
           </div>
         </div>
       )}
-
-      {/* ── Fixed Bottom Crew Dock with Sliding Seating Radar Drawer ── */}
-      <CrewSeatingDrawer
-        room={room}
-        currentUserId={effectiveUserId}
-        onKickPlayer={handleKickPlayer}
-      />
     </div>
   );
 };

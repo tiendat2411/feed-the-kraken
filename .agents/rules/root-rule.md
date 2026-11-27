@@ -2,19 +2,25 @@
 trigger: always_on
 ---
 
-# QUY TẮC BẮT BUỘC CHO AI AGENT TRONG DỰ ÁN NÀY
+# CORE PROJECT RULES — FEED THE KRAKEN
 
-1. **Tuân thủ Hiến pháp:** Dự án này áp dụng phương pháp Spec-Driven Development. Bất cứ khi nào người dùng hỏi về kiến trúc, viết code, sửa lỗi, hoặc thảo luận về nghiệp vụ, bạn **BẮT BUỘC PHẢI TỰ ĐỘNG ĐỌC** file `.specify/memory/constitution.md` (hoặc đường dẫn tương ứng lưu hiến pháp) trước khi đưa ra câu trả lời.
-2. **Không tự suy diễn:** Các câu trả lời trong chat bình thường không được vi phạm bất kỳ nguyên tắc nào (ví dụ: ưu tiên WebSockets, quản lý trạng thái, luật game) đã được định nghĩa trong file hiến pháp.
-3. **Cảnh báo:** Nếu bạn thấy yêu cầu của người dùng trong chat có vẻ mâu thuẫn với hiến pháp, hãy cảnh báo họ ngay lập tức.
-4. **Quản lý Task:** Khi bắt đầu một phiên làm việc, một task hay một công việc code nói chung, bạn **BẮT BUỘC PHẢI LUÔN ĐỌC QUA** file `task.md` nằm trong thư mục gốc của dự án để nắm tiến độ công việc. Sau khi làm xong một task, phải cập nhật file `task.md` để đánh dấu hoàn thành (chuyển `[ ]` thành `[x]`). Nếu có vấn đề về việc hoàn thiện hay cần bổ sung lưu ý liên quan đến 1 task, cũng cần cập nhật vào file `task.md`. Khi có bất kỳ sự chỉnh sửa nào về danh sách kế hoạch trong task, bạn phải trao đổi với người dùng (user) và cập nhật lại vào file `task.md` để luôn nắm bắt và quản lý tiến độ dự án.
-5. **Kích hoạt Kỹ năng Thiết kế & UI (Design Skills Activation):** Bất cứ khi nào người dùng trao đổi, thảo luận hoặc yêu cầu công việc liên quan đến thiết kế giao diện, UI/UX, bố cục (layout), phong cách nghệ thuật (art style), font chữ, màu sắc hoặc các linh kiện (components) frontend, bạn **BẮT BUỘC PHẢI TỰ ĐỘNG ĐỐI CHIẾU SANG NGỮ CẢNH TIẾNG ANH** (English trigger context) để chủ động kích hoạt và đọc các file `SKILL.md` tương ứng trong `.agents/skills/` (ví dụ: `design-taste-frontend`, `gpt-taste`, `high-end-visual-design`, `stitch-design-taste`, `image-to-code`, `redesign-existing-projects`...), tuyệt đối không được bỏ sót bất kỳ quy chuẩn thiết kế cao cấp nào.
-6. **Tuân thủ Chuẩn Thẩm mỹ "Eldritch Parchment" & Quy trình SOP:** Khi implement mã nguồn frontend, sửa component hoặc viết CSS, AI **BẮT BUỘC PHẢI TUÂN THỦ 100%** tài liệu `spec/features/007-frontend-ui-revamp/art-direction-guide.md`, hồ sơ đặc tả Feature 007, Implementation Plan, quy tắc `.agents/rules/rule-frontend-art-direction.md` và quy trình SOP `.agents/rules/rule-ui-revamp-sop.md`. Toàn bộ Typography trong dự án đồng bộ 100% font `Pirata One`. Nghiêm cấm mọi hành vi tự ý dùng phong cách glassmorphism, gradient neon, font sans-serif trơn lùi làm tiêu đề hoặc bề mặt phẳng lì không texture.
-7. **Ngôn Ngữ Hiển Thị Giao Diện 100% Tiếng Anh (English Display Language):** Toàn bộ giao diện người dùng (UI/UX), bao gồm tiêu đề màn hình, tên giai đoạn trận đấu (phases), tên vai trò (roles), nhãn nút bấm (buttons), thông báo trạng thái (status messages), tooltip, hộp thoại modal, form placeholder và thông điệp hệ thống hiển thị trên Frontend **BẮT BUỘC PHẢI SỬ DỤNG 100% TIẾNG ANH (English - en-US)** mang phong cách từ vựng hàng hải / hải tặc cổ điển (ví dụ: `CREW QUARTERS`, `QUICK JOURNEY`, `LONG JOURNEY`, `MUTINY VOTE`, `CAPTAIN'S LOG`, `DISSOLVE ROOM`, `LEAVE ROOM`, `START VOYAGE`, `ROLE REVEAL`, `NAVIGATOR DECISION`, `DISCONNECTED`...). Tuyệt đối không để sót các chuỗi tiếng Việt hoặc pha trộn đa ngôn ngữ trong UI Frontend.
-8. **Bắt Buộc Tuân Thủ Quy Trình 6 Bước Track B (Mandatory Track B 6-Step SOP):** Đối với TẤT CẢ các task giao diện cụ thể (T052-T055, T058-T066 trong Phase 9.3 như `RoleReveal`, `MutinyBoard`, `NavigationPhase`, `MapBoardUI`, `EndGame`), AI **TUYỆT ĐỐI KHÔNG ĐƯỢC NHẢY CÓC VÀO CODE NGAY LẬP TỨC**. Bắt buộc phải thực hiện tuần tự và đầy đủ 6 bước theo `.agents/rules/rule-ui-revamp-sop.md`:
-   - **Bước B1:** Tạo ảnh Mockup bằng `generate_image`, trình bày bố cục và **DỪNG LẠI ĐỂ CHỜ USER PHÊ DUYỆT (CỔNG CHẶN BẮT BUỘC 🎯)**.
-   - **Bước B2:** Bóc tách, cắt và tách phông PNG trong suốt cho các asset nguyên tử. Nghiêm cấm nướng chết chữ vào ảnh.
-   - **Bước B3:** Lưu trữ khoa học vào `frontend/src/assets/ui/`.
-   - **Bước B4:** Viết code React JSX kết hợp assets đã tách, bảo toàn 100% logic và state game.
-   - **Bước B5:** Thẩm định trực quan 1:1 và chạy `npm run build`.
-   - **Bước B6:** Cập nhật `task.md` và thực hiện Git workflow.
+1. **Architecture & Game-Logic Source of Truth:**
+   - Before modifying architecture, game rules, backend state, or Socket contracts, read [.specify/memory/constitution.md](file:///d:/PersonaPropjects/Feed%20The%20Kurumeo/feed-the-kraken/.specify/memory/constitution.md) (and [game-mechanics-v1.md](file:///d:/PersonaPropjects/Feed%20The%20Kurumeo/feed-the-kraken/document/game-mechanics-v1.md) when touching game mechanics).
+   - Never invent unverified game rules or hidden flows. If a user request conflicts with the Constitution or official mechanics, warn the user immediately and clarify before coding.
+
+2. **Task & Session Context Management:**
+   - At the start of a new coding/UI task, check [task.md](file:///d:/PersonaPropjects/Feed%20The%20Kurumeo/feed-the-kraken/task.md) and [session_context.md](file:///d:/PersonaPropjects/Feed%20The%20Kurumeo/feed-the-kraken/session_context.md) for current progress and active architectural anchors.
+   - Upon completing a task, mark `[x]` in `task.md` and update `session_context.md`. Always consult the user before altering planned scope in `task.md`.
+
+3. **Frontend UI & Asset Work Routing:**
+   - Whenever discussing, designing, or coding Frontend UI, layouts, styling, or graphic assets, read `.agents/rules/rule-frontend-ui.md`.
+   - For UI component/page revamps (especially Phase 9 Tasks `T066`–`T068`), activate and strictly follow the project skill **`eldritch-ui-sop`** (`.agents/skills/eldritch-ui-sop/SKILL.md`), including its mandatory user approval gates. Do NOT apply generic SaaS/minimalist/glassmorphism aesthetics.
+
+4. **Language & Display Standards:**
+   - **Frontend UI Display Text:** Strictly **100% Nautical English (`en-US`)** (e.g., `CREW QUARTERS`, `MUTINY VOTE`, `CAPTAIN'S LOG`, `START VOYAGE`). Zero Vietnamese strings and **zero stock Unicode emojis** (`👑`, `🔫`, `🧭`, `⚓`, etc.) in Frontend UI.
+   - **Code & Commits:** Identifiers, Socket events, and Git commit messages in English.
+   - **Docs & Chat:** Match user's language (Vietnamese with English technical/domain terms and headings).
+
+5. **Strict Workspace Hygiene (Anti-Pollution):**
+   - Never write temporary scripts, cropped test images, or pre-composite previews inside the project repository (`frontend/`, `backend/`, `spec/`, `scripts/`, or root).
+   - Store all temporary Python analysis/composite scripts and intermediate renders exclusively inside `<appDataDir>/brain/<conversation-id>/scratch/`.
