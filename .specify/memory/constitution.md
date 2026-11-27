@@ -1,61 +1,44 @@
 <!--
 Sync Impact Report:
-- Version change: 1.2.1 → 1.3.0
-- Added sections: N/A
-- Modified principles: Principle I updated to Quality-Driven & Advanced Engineering, allowing advanced coding techniques, modern design patterns, and sophisticated tech solutions to achieve optimal user experience and project requirements.
-- Removed sections: N/A
-- Templates requiring updates: 
-  - ✅ .specify/templates/plan-template.md (already generic)
-  - ✅ .specify/templates/spec-template.md (already generic)
-  - ✅ .specify/templates/tasks-template.md (already generic)
-- Follow-up TODOs: None
+- Version change: 1.3.0 → 2.0.0
+- Summary: Refactored for frontier agent workflow; resolved pacing/timer and language/comment contradictions; codified strict anti-cheat state sanitization and the 1:1 Orthographic "Eldritch Parchment" Tabletop UI architecture.
 -->
 # Feed the Kraken Web App Constitution
 
 ## Core Principles
 
-### I. Quality-Driven & Advanced Engineering
-Mã nguồn MUST sạch sẽ, dễ đọc và có tính modular cao. Dự án hoàn toàn cho phép áp dụng các kỹ thuật lập trình nâng cao, design patterns hiện đại, hiệu ứng thị giác chuyên sâu và các giải pháp công nghệ tinh vi khi cần thiết, với mục tiêu hàng đầu là hoàn thành xuất sắc các yêu cầu của dự án và mang lại trải nghiệm đỉnh cao cho người dùng.
+### I. Uncompromising Game Logic & Authoritative Backend (Source of Truth)
+- Core game mechanics, hidden role rules, mutinies, navigation card draws, map events, and victory checks MUST strictly follow [game-mechanics-v1.md](file:///d:/PersonaPropjects/Feed%20The%20Kurumeo/feed-the-kraken/document/game-mechanics-v1.md) and the feature specifications in `spec/features/`.
+- The Backend (`backend/src/models/` & `backend/src/services/`) is the single authoritative source of truth and MUST remain strictly decoupled from Socket transport (`backend/src/socket/index.js`) and Frontend UI (`frontend/src/`).
+- **Strict Information Hiding (Anti-Cheat):** Secret state (hidden roles, Cult conversions, private Navigation/Logbook cards, Cabin Search, Mermaid/Telescope peeks) MUST NEVER leak in broadcast `room_state` payloads. Always sanitize room snapshots per recipient and deliver secret payloads exclusively to authorized sockets.
+- Never invent undocumented rules or edge-case behaviors—always clarify ambiguities with the user first.
 
-### II. Uncompromising Game Logic (Source of Truth)
-Ứng dụng MUST tuân thủ tuyệt đối các quy tắc, cơ chế hidden roles, và lore của "Feed the Kraken" (tham khảo tài liệu chi tiết tại [game-mechanics-v1.md](file:///d:/PersonaPropjects/Feed%20The%20Kurumeo/feed-the-kraken/document/game-mechanics-v1.md)). Core game logic MUST đóng vai trò là "source of truth" tuyệt đối và MUST được tách biệt hoàn toàn (decoupled) khỏi User Interface (UI). Nếu có bất kỳ vấn đề hoặc logic nghiệp vụ nào chưa rõ ràng, AI/Developer MUST hỏi trực tiếp người dùng để được giải đáp, tuyệt đối không tự suy diễn.
+### II. Modular Engineering & Defensive State Invariants
+- Domain mutations MUST validate actor authority (e.g., Host, Incumbent Captain, Lieutenant, Navigator), valid `gamePhase`, and target eligibility (`status !== 'ELIMINATED'`, `status !== 'OFF_DUTY'`, `speechRestricted`) before modifying state.
+- Guard against duplicate/concurrent submissions (idempotency on votes, card draws, and confirmations) and never silence domain or WebSocket errors with empty `try/catch` blocks.
 
-### III. Focused Testing Standards (Unit Tests First)
-Unit Tests là MANDATORY cho tất cả các thành phần core game logic (chia phe/faction assignment, kỹ năng nhân vật/character skills, kết quả bỏ phiếu/voting outcomes, điều hướng tàu/ship navigation). Điều này đảm bảo tính chính xác của luật chơi và bảo vệ trải nghiệm game khỏi các lỗi ngắt đoạn. Các quy trình kiểm thử End-to-End (E2E) rườm rà SHOULD được bỏ qua để tối ưu sự linh hoạt (agility).
+### III. Real-Time Synchronization, Resilience & Pacing
+- **Session Identity & Recovery:** Every player is identified by a persistent client `sessionToken` stored in `localStorage`, preventing duplicate multi-tab hijacking while enabling seamless reconnection (F5 / network drop) via in-memory state + Redis snapshots (`RoomManager.saveSnapshot`).
+- **Disconnect vs. Leave:** Distinguish temporary `socket_disconnect` (mark player `OFFLINE`, preserve seat and game state) from intentional `player_leave` or Host `dissolve_room`.
+- **Player-Controlled Pacing:** Phase transitions that involve crew deliberation or public outcome reveals (e.g., Mutiny outcome ratification, Map/Event resolution) MUST require explicit confirmation by the authorized player (typically Captain) rather than jarring instant auto-skips, while phase countdown timers (`phaseDeadline`, timed Night/Role Reveal windows) operate as specified per Use Case.
+- **Host Authority:** The Room Host retains authority to dissolve the room (`dissolve_room`) at any stage, cleanly resetting clients back to Home.
 
-### IV. Player-Centric User Experience (UX)
-Giao diện MUST nhất quán và thân thiện với thiết bị di động (mobile-friendly), đảm bảo trải nghiệm mượt mà cho nhóm bạn cùng chơi. Các thao tác (nhắm mắt, bỏ phiếu, xem bản đồ) MUST trực quan. Trạng thái game (game state) hiện tại MUST luôn được hiển thị rõ ràng cho người chơi.
+### IV. Cohesive "Eldritch Parchment" UX & 100% Nautical English UI
+- Frontend presentation MUST adhere to the *"Eldritch Parchment"* design system ([art-direction-guide.md](file:///d:/PersonaPropjects/Feed%20The%20Kurumeo/feed-the-kraken/spec/features/007-frontend-ui-revamp/art-direction-guide.md) & `.agents/rules/rule-frontend-ui.md`): unified `'Pirata One'` typography, warm candlelight chiaroscuro, orthographic 90° Captain's Tabletop (`1466 × 700 px` Central Stage), bespoke hand-inked assets, Pirate Bicorn/Tricorn Captain symbolism (no royal crowns), and zero stock Unicode emojis.
+- **100% English Display Language:** Every user-facing string in the Frontend UI MUST be written in atmospheric Nautical English (`en-US`), with zero Vietnamese text mixed into components.
 
-### V. Real-Time Performance & Sync
-Ứng dụng MUST được tối ưu hóa cho trải nghiệm chơi thời gian thực (real-time multiplayer). Đồng bộ trạng thái (state synchronization) giữa các client MUST mượt mà và tức thì, ưu tiên sử dụng WebSockets làm lớp truyền tải (transport layer).
+### V. Focused Verification & Testing Standards
+- **Backend Mechanics:** Core game logic and domain invariants MUST be backed by deterministic unit tests (`backend/test/`) and testable end-to-end via the CLI Headless Bots sandbox (`scripts/bots/`).
+- **Frontend UI:** Revamped phases and screens MUST provide interactive Sandbox test routes (`/test/...` in `frontend/src/App.jsx`) covering multi-player counts (`5`–`11` players) and pass `npm run build` with zero errors.
 
-### VI. Graceful Resilience & Reconnection
-Hệ thống MUST có cơ chế xử lý sự cố ngắt kết nối mạng (network disconnects) mạnh mẽ. Người chơi MUST có thể kết nối lại (reconnect) vào đúng phòng chơi và trạng thái trước đó một cách mượt mà, không làm gián đoạn ván game của những người chơi khác.
-
-### VII. Documentation & Language Standards
-Toàn bộ tài liệu dành cho người đọc trong dự án (như specs, plans, guides, README) MUST được viết bằng tiếng Việt. Tuy nhiên:
-- Tất cả các đề mục và tiêu đề (headings/titles) trong tài liệu MUST được viết bằng tiếng Anh.
-- Các từ ngữ chuyên ngành hoặc thuật ngữ đặc biệt (technical terms/domain terms) được phép giữ nguyên bằng tiếng Anh.
-- Tất cả mã nguồn (source code), bao gồm tên biến, tên hàm, class, comments trong code, commit messages, và API endpoints MUST được viết bằng tiếng Anh.
-
-## Technical Constraints
-
-Các lựa chọn công nghệ MUST phù hợp với tính chất thực dụng và thời gian thực của các nguyên tắc. Kiến trúc frontend và backend SHOULD hỗ trợ tích hợp WebSockets mượt mà và thực thi nghiêm ngặt việc tách biệt game logic khỏi giao diện hiển thị (presentation).
-
-### Architecture & Networking Standards
-Để đảm bảo trải nghiệm Real-time liền mạch, hệ thống MUST tuân thủ các tiêu chuẩn sau:
-- **Session Persistence & Identity Control:** Khi khởi tạo hoặc tham gia phòng, server MUST cấp một `sessionToken` duy nhất lưu tại LocalStorage của client. Trạng thái người chơi được khôi phục dựa trên token này, đồng thời hệ thống MUST ngăn chặn việc đăng nhập trùng lặp (nhiều tab) từ cùng một định danh.
-- **Event Broadcasting:** Mọi thay đổi về trạng thái phòng (người chơi vào/ra, rớt mạng, thay đổi cài đặt...) BẮT BUỘC phải được phát (broadcast) kèm payload đầy đủ tới TẤT CẢ các client đang active để cập nhật UI đồng bộ.
-- **State Recovery:** Khi người chơi reconnect (do rớt mạng hoặc F5), server MUST gửi lại toàn bộ `room_state` hiện tại để client có thể hiển thị chính xác trạng thái game ngay lập tức.
-- **Disconnect Handling:** Cần phân biệt rõ sự kiện `socket_disconnect` (rớt mạng tạm thời, giữ chỗ và báo hiệu reconnect) và `player_leave` (chủ động rời phòng, xóa khỏi phòng).
-- **Time-out & Game Pace Logic:** Chỉ kích hoạt bộ đếm thời gian (time-out) để tự động hóa khi trạng thái của người chơi liên quan trực tiếp đến việc rớt mạng. Nếu người chơi đang trực tuyến, họ MUST có thời gian tự do không giới hạn để đưa ra quyết định. Thêm vào đó, trò chơi KHÔNG ĐƯỢC tự động chuyển đổi liên tục giữa các state; sau mỗi state, Captain (hoặc người có quyền) MUST có một nút bấm để xác nhận chuyển sang state tiếp theo, nhằm đảm bảo người chơi có đủ thời gian thảo luận.
-- **Host Authority:** Host nắm quyền tối thượng trong phòng, bao gồm quyền giải tán phòng (Dissolve Room) ở bất kỳ giai đoạn nào, buộc tất cả client phải xóa data và quay về trang chủ.
+### VI. Documentation & Code Language Standards
+- **Source Code & Git:** Identifiers (variables, functions, classes, file names), Socket event names, and Conventional Commit messages MUST be in English.
+- **Specifications & Project Docs:** Specs (`spec/`), plans, and handoff documents (`task.md`, `session_context.md`) are written in clear technical Vietnamese with English headings and domain terms.
 
 ## Governance
 
-Hiến pháp này có hiệu lực cao nhất, thay thế mọi thực thi và tài liệu khác trong dự án. Mọi quyết định về kiến trúc hoặc thiết kế MUST được đối chiếu và xác minh theo các nguyên tắc này.
-- Các quy tắc (rules) được người dùng chỉ định có hiệu lực ngang hàng với hiến pháp này (`.specify/memory/constitution.md`). Bất cứ khi nào có tranh chấp hay xung đột hiệu lực, bắt buộc phải hỏi trực tiếp người dùng để ra quyết định.
-- Các sửa đổi đối với các nguyên tắc này yêu cầu tăng phiên bản của constitution (version bump).
-- Tất cả Pull Requests, tài liệu thiết kế và triển khai tính năng MUST xác minh tính tuân thủ với các nguyên tắc "Uncompromising Game Logic", "Focused Testing Standards", và "Documentation & Language Standards".
+This Constitution is the highest technical and architectural authority of the repository, operating alongside active workspace rules in `.agents/rules/` and skills in `.agents/skills/`.
+- Whenever a user instruction appears to conflict with this Constitution or established game mechanics, the agent MUST flag the conflict clearly and confirm with the user before proceeding.
+- Material architectural changes require updating this Constitution and incrementing its semantic version.
 
-**Version**: 1.3.0 | **Ratified**: 2026-08-11 | **Last Amended**: 2026-08-27
+**Version**: 2.0.0 | **Ratified**: 2026-08-11 | **Last Amended**: 2026-11-27
