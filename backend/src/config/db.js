@@ -5,8 +5,10 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Database will be stored in the backend root directory
-const dbPath = path.resolve(__dirname, '../../database.sqlite');
+// Database will be stored in SQLITE_DB_PATH or backend root directory
+const dbPath = process.env.SQLITE_DB_PATH
+  ? path.resolve(process.env.SQLITE_DB_PATH)
+  : path.resolve(__dirname, '../../database.sqlite');
 
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {

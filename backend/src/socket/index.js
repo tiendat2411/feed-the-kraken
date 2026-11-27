@@ -1,4 +1,5 @@
 import { Server } from 'socket.io';
+import { getCorsOrigin } from '../config/cors.js';
 import { RoomManager } from '../services/RoomManager.js';
 import { MutinyService } from '../services/MutinyService.js';
 import { NavigationService } from '../services/NavigationService.js';
@@ -53,7 +54,7 @@ export function broadcastRoomState(io, room) {
 export function setupSocket(server) {
   const io = new Server(server, {
     cors: {
-      origin: '*', // For development. Adjust to specific domain in production.
+      origin: getCorsOrigin(),
       methods: ['GET', 'POST']
     }
   });
