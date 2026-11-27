@@ -19,7 +19,7 @@ setupSocket(server);
 // Root status endpoint
 app.get('/', (req, res) => {
   res.status(200).json({
-    service: 'feed-the-kraken-backend',
+    service: 'feed-the-kurumeo-backend',
     status: 'running',
     health: '/health',
   });
@@ -29,7 +29,7 @@ app.get('/', (req, res) => {
 app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
-    service: 'feed-the-kraken-backend',
+    service: 'feed-the-kurumeo-backend',
     redis: redisClient.isOpen ? 'connected' : 'in-memory',
     uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),

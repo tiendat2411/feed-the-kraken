@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: feed-the-kraken-backend
+    name: feed-the-kurumeo-backend
     runtime: node
     plan: free
     rootDir: backend
