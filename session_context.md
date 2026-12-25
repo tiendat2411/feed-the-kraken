@@ -1,8 +1,9 @@
 # ⚓ FEED THE KRAKEN — SESSION CONTEXT & ARCHITECTURAL HANDOFF
 
-> **Last Updated:** 2026-11-27  
-> **Branch:** `master` (unified `ui-revamp-rebase` + `backend-testing-and-fix`)  
-> **Current Focus:** Phase 8 / Task T047 — Deploying unified `master` to Render (Backend) & Vercel (Frontend); **Task T066 (`NavigationPhase.jsx`)** paused at **Step B1 (Gate B1 🎯)**.
+> **Last Updated:** 2026-12-25  
+> **Branch:** `ui-update` (branched from `master` for Phase 9.3 UI updates `T066`–`T069`)  
+> **Production:** Frontend `https://feed-the-kurumeo.vercel.app` | Backend `https://feed-the-kurumeo-backend.onrender.com`  
+> **Current Focus:** Phase 8 / `T047` completed ✅ — Resuming **Task T066 (`NavigationPhase.jsx`)** at **Step B1 (Gate B1 🎯)**.
 
 ---
 

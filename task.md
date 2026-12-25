@@ -42,7 +42,7 @@
 - [x] T063 [BR-007] Revamp Captain's Tabletop Environment & Under-Drawer (`Game.jsx`, `CrewSeatingDrawer.jsx`): Cabin backdrop (`cabin_room_bg.jpg`), 90° flat-lay desk (`tabletop_captain_desk.png`), Central Stage alternating Sea Chart & Action Desk via `scroll_action_desk_trigger.png`, and non-sticky Under-Drawer (`drawer_empty_shell.png`) with Circular Seating Radar & Crew Dossiers (Commit `245ac30`).
 - [x] T064 [BR-007] Revamp Crew Appointment Phase (`CrewAppointment.jsx`): Bespoke Golden Benchmark 10-asset kit (`tray_captain_command.png`, `dais_officers_cradle.png`, `tablet_crew_plank.png`, `btn_peg_captain/lt/nav.png`, `btn_ratify_command.png`, `token_admiralty_key/brass_helm.png`, `stigma_iron_chain.png`) + adaptive 5–11 player layout (`/test/crew-appointment`, Commit `c1ca24f`).
 - [x] T065 [BR-007] Revamp `MutinyBoard.jsx`: Bespoke 12-asset red velvet mutiny kit (`tray_mutiny_velvet.png`, `dais_mutiny_command_stakes.png`, `docket_mutiny_sailor.png`, gun stepper & wager controls on Captain's Desk below tray, adaptive normal vs. crowded 10-candidate flank/2x3 grid, reveal & tie-breaker elimination) (`/test-mutiny`, Commit `ee3c28c`).
-- [ ] T066 [BR-007] Revamp `NavigationPhase.jsx`: Bespoke `1466 × 700` Navigation Chart Tray, Bridge Dais (Captain ➔ Lieutenant ➔ Navigator flow + Deck/Discard/Logbook counters & timer), bespoke Sailor/Pirate/Cult Course Cards & Secret Card Back (2-card draw & Logbook selection), Jump Overboard danger action & confirmation modal, Emergency Navigator selection dockets, and Executed Card reveal (`/test-navigation`). *(Paused at Gate B1 — awaiting asset matrix review).*
+- [ ] T066 [BR-007] Revamp `NavigationPhase.jsx`: Bespoke `1466 × 700` Navigation Chart Tray, Bridge Dais (Captain ➔ Lieutenant ➔ Navigator flow + Deck/Discard/Logbook counters & timer), bespoke Sailor/Pirate/Cult Course Cards & Secret Card Back (2-card draw & Logbook selection), Jump Overboard danger action & confirmation modal, Emergency Navigator selection dockets, and Executed Card reveal (`/test-navigation`). *(Active — Gate B1 awaiting asset matrix approval).*
 - [ ] T067 [BR-007] Revamp `MapBoardUI.jsx`: Bespoke weathered vellum Sea Chart inside the `1466 × 700` Central Stage, Quick & Long Journey route graphs, distinct Sailor/Pirate/Cult destination zones, animated ship token (`ship-bob`), Cult Uprising track, and interactive event nodes/popovers.
 - [ ] T068 [BR-007] Revamp `EndGame.jsx`: Faction-specific Victory/Defeat presentation (Sailor Admiralty / Pirate Mutineers / Kraken Cult), dramatic full-table role reveal of all players (using Pirate Hat Captain symbolism — no royal crowns), voyage summary, and Play Again / Leave controls.
 - [ ] T069 [BR-007] Final UI Verification & Polish: Cross-screen audit for Design System consistency, 100% English & zero stock emojis, responsive scaling (`375px`–`1920px+`), 60 FPS animations, `prefers-reduced-motion` support, and clean `npm run build`.
@@ -52,7 +52,7 @@
 ## Remaining Deployment & Live Testing Tracks
 
 ### Phase 8: Deployment
-- [ ] T047 Production build & deployment configuration for Frontend and Backend.
+- [x] T047 Production build & deployment configuration for Frontend (Vercel: https://feed-the-kurumeo.vercel.app) and Backend (Render: https://feed-the-kurumeo-backend.onrender.com), auto-deployed from master.
 
 ### Phase 10: Live Gameplay Operations & Dynamic Bugfix Backlog 🧪
 *Bugs or state desyncs discovered during live multiplayer / bot testing are logged here dynamically as `T07x [BUG/FIX]` and resolved with regression checks.*
